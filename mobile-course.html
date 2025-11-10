@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>课程学习 - 供应链实训课程系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 引入通用组件库样式 */
+        @import url('./mobile-components.css');
+
+        /* ========== 课程学习页面特定样式 ========== */
+        .course-container {
+            min-height: 100vh;
+            background: var(--bg-secondary);
+        }
+
+        /* 课程头部 */
+        .course-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+            padding: var(--spacing-lg) var(--spacing);
+            position: relative;
+        }
+
+        .course-cover {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: var(--radius);
+            margin-bottom: var(--spacing);
+        }
+
+        .course-info {
+            margin-bottom: var(--spacing);
+        }
+
+        .course-title {
+            font-size: var(--text-xl);
+            font-weight: 700;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .course-meta {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing);
+            font-size: var(--text-sm);
+            opacity: 0.9;
+        }
+
+        .course-meta-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+
+        .course-progress {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: var(--radius);
+            padding: var(--spacing);
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .progress-title {
+            font-size: var(--text-sm);
+            font-weight: 500;
+        }
+
+        .progress-percentage {
+            font-size: var(--text);
+            font-weight: 700;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.3);
+            height: 8px;
+            border-radius: var(--radius-full);
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--white);
+            border-radius: var(--radius-full);
+            transition: width 0.3s ease;
+        }
+
+        /* 标签页导航 */
+        .course-tabs {
+            background: var(--white);
+            border-bottom: 1px solid var(--gray-light);
+            position: sticky;
+            top: 56px;
+            z-index: 10;
+        }
+
+        .tabs-nav {
+            display: flex;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .tabs-nav::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-item {
+            flex: 1;
+            padding: var(--spacing);
+            text-align: center;
+            color: var(--gray);
+            font-size: var(--text-sm);
+            font-weight: 500;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .tab-item.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        /* 标签页内容 */
+        .tab-content {
+            display: none;
+            padding: var(--spacing);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* 章节列表 */
+        .chapter-list {
+            margin-bottom: var(--spacing);
+        }
+
+        .chapter-item {
+            background: var(--white);
+            border-radius: var(--radius);
+            margin-bottom: var(--spacing-sm);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+
+        .chapter-item:hover {
+            box-shadow: var(--shadow);
+        }
+
+        .chapter-header {
+            padding: var(--spacing);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+
+        .chapter-info {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing);
+            flex: 1;
+        }
+
+        .chapter-number {
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            color: var(--white);
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--text-sm);
+            font-weight: 600;
+        }
+
+        .chapter-number.completed {
+            background: var(--success);
+        }
+
+        .chapter-number.locked {
+            background: var(--gray-light);
+            color: var(--gray);
+        }
+
+        .chapter-details {
+            flex: 1;
+        }
+
+        .chapter-title {
+            font-size: var(--text);
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .chapter-meta {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing);
+            font-size: var(--text-xs);
+            color: var(--gray);
+        }
+
+        .chapter-status {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+
+        .chapter-toggle {
+            color: var(--gray);
+            transition: var(--transition);
+        }
+
+        .chapter-item.expanded .chapter-toggle {
+            transform: rotate(180deg);
+        }
+
+        /* 课时列表 */
+        .lesson-list {
+            display: none;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--gray-light);
+        }
+
+        .chapter-item.expanded .lesson-list {
+            display: block;
+        }
+
+        .lesson-item {
+            padding: var(--spacing) var(--spacing) var(--spacing) 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--gray-light);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .lesson-item:last-child {
+            border-bottom: none;
+        }
+
+        .lesson-item:hover {
+            background: var(--bg-primary);
+        }
+
+        .lesson-info {
+            flex: 1;
+        }
+
+        .lesson-title {
+            font-size: var(--text-sm);
+            color: var(--dark);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .lesson-meta {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing);
+            font-size: var(--text-xs);
+            color: var(--gray);
+        }
+
+        .lesson-status {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+
+        .lesson-status.completed {
+            color: var(--success);
+        }
+
+        .lesson-status.current {
+            color: var(--primary);
+        }
+
+        /* 作业列表 */
+        .assignment-list {
+            margin-bottom: var(--spacing);
+        }
+
+        .assignment-item {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: var(--spacing);
+            margin-bottom: var(--spacing-sm);
+            box-shadow: var(--shadow-sm);
+            border-left: 4px solid var(--primary);
+            transition: var(--transition);
+        }
+
+        .assignment-item:hover {
+            box-shadow: var(--shadow);
+            transform: translateY(-1px);
+        }
+
+        .assignment-item.urgent {
+            border-left-color: var(--danger);
+        }
+
+        .assignment-item.due-soon {
+            border-left-color: var(--warning);
+        }
+
+        .assignment-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .assignment-title {
+            font-size: var(--text);
+            font-weight: 600;
+            color: var(--dark);
+            flex: 1;
+        }
+
+        .assignment-type {
+            padding: 4px 8px;
+            border-radius: var(--radius-full);
+            font-size: var(--text-xs);
+            font-weight: 500;
+            color: var(--white);
+        }
+
+        .type-homework {
+            background: var(--primary);
+        }
+
+        .type-quiz {
+            background: var(--warning);
+        }
+
+        .type-exam {
+            background: var(--danger);
+        }
+
+        .assignment-desc {
+            font-size: var(--text-sm);
+            color: var(--gray);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .assignment-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: var(--text-xs);
+            color: var(--gray-light);
+        }
+
+        .assignment-deadline {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+
+        .assignment-action {
+            padding: 4px 12px;
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            border-radius: var(--radius-full);
+            font-size: var(--text-xs);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .assignment-action:hover {
+            background: var(--primary-dark);
+        }
+
+        /* 资料列表 */
+        .resource-list {
+            margin-bottom: var(--spacing);
+        }
+
+        .resource-item {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: var(--spacing);
+            margin-bottom: var(--spacing-sm);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing);
+            transition: var(--transition);
+        }
+
+        .resource-item:hover {
+            box-shadow: var(--shadow);
+            transform: translateY(-1px);
+        }
+
+        .resource-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--text-lg);
+            color: var(--white);
+        }
+
+        .resource-icon.pdf { background: var(--danger); }
+        .resource-icon.doc { background: var(--primary); }
+        .resource-icon.ppt { background: var(--warning); }
+        .resource-icon.video { background: var(--success); }
+        .resource-icon.link { background: var(--info); }
+
+        .resource-info {
+            flex: 1;
+        }
+
+        .resource-title {
+            font-size: var(--text);
+            font-weight: 500;
+            color: var(--dark);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .resource-meta {
+            font-size: var(--text-xs);
+            color: var(--gray);
+        }
+
+        .resource-action {
+            padding: 6px 12px;
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            border-radius: var(--radius-full);
+            font-size: var(--text-xs);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .resource-action:hover {
+            background: var(--primary-dark);
+        }
+
+        /* 讨论列表 */
+        .discussion-list {
+            margin-bottom: var(--spacing);
+        }
+
+        .discussion-item {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: var(--spacing);
+            margin-bottom: var(--spacing-sm);
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+
+        .discussion-item:hover {
+            box-shadow: var(--shadow);
+        }
+
+        .discussion-header {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .discussion-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-full);
+            object-fit: cover;
+        }
+
+        .discussion-user {
+            flex: 1;
+        }
+
+        .discussion-name {
+            font-size: var(--text-sm);
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .discussion-time {
+            font-size: var(--text-xs);
+            color: var(--gray);
+        }
+
+        .discussion-title {
+            font-size: var(--text);
+            font-weight: 500;
+            color: var(--dark);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .discussion-content {
+            font-size: var(--text-sm);
+            color: var(--gray);
+            margin-bottom: var(--spacing-sm);
+            line-height: var(--leading);
+        }
+
+        .discussion-stats {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing);
+            font-size: var(--text-xs);
+            color: var(--gray-light);
+        }
+
+        .discussion-stat {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+
+        /* 浮动操作按钮 */
+        .fab {
+            position: fixed;
+            bottom: 80px;
+            right: var(--spacing);
+            width: 56px;
+            height: 56px;
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            border-radius: var(--radius-full);
+            box-shadow: var(--shadow-lg);
+            cursor: pointer;
+            transition: var(--transition);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--text-lg);
+        }
+
+        .fab:hover {
+            background: var(--primary-dark);
+            transform: scale(1.1);
+        }
+
+        .fab:active {
+            transform: scale(0.95);
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 480px) {
+            .course-cover {
+                height: 150px;
+            }
+            
+            .tabs-nav {
+                gap: 0;
+            }
+            
+            .tab-item {
+                flex: none;
+                padding: var(--spacing) var(--spacing-sm);
+            }
+        }
+
+        /* 安全区域适配 */
+        @supports (padding: max(0px)) {
+            .course-container {
+                padding-bottom: max(var(--spacing-lg), env(safe-area-inset-bottom));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="course-container">
+        <!-- 导航栏 -->
+        <nav class="navbar">
+            <div class="navbar-content">
+                <div class="navbar-left">
+                    <button class="navbar-action" onclick="goBack()">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                </div>
+                <h1 class="navbar-title">课程学习</h1>
+                <div class="navbar-right">
+                    <button class="navbar-action">
+                        <i class="fas fa-share-alt"></i>
+                    </button>
+                    <button class="navbar-action">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 课程头部 -->
+        <section class="course-header">
+            <img src="https://via.placeholder.com/400x200" alt="课程封面" class="course-cover">
+            <div class="course-info">
+                <h2 class="course-title">供应链管理基础</h2>
+                <div class="course-meta">
+                    <div class="course-meta-item">
+                        <i class="fas fa-user-tie"></i>
+                        <span>张老师</span>
+                    </div>
+                    <div class="course-meta-item">
+                        <i class="fas fa-clock"></i>
+                        <span>32课时</span>
+                    </div>
+                    <div class="course-meta-item">
+                        <i class="fas fa-users"></i>
+                        <span>156人学习</span>
+                    </div>
+                </div>
+            </div>
+            <div class="course-progress">
+                <div class="progress-header">
+                    <span class="progress-title">学习进度</span>
+                    <span class="progress-percentage">68%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-bar-fill" style="width: 68%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 标签页导航 -->
+        <div class="course-tabs">
+            <div class="tabs-nav">
+                <div class="tab-item active" onclick="switchTab('chapters')">
+                    <i class="fas fa-book"></i> 章节
+                </div>
+                <div class="tab-item" onclick="switchTab('assignments')">
+                    <i class="fas fa-tasks"></i> 作业
+                </div>
+                <div class="tab-item" onclick="switchTab('resources')">
+                    <i class="fas fa-folder"></i> 资料
+                </div>
+                <div class="tab-item" onclick="switchTab('discussion')">
+                    <i class="fas fa-comments"></i> 讨论
+                </div>
+            </div>
+        </div>
+
+        <!-- 标签页内容 -->
+        <main style="padding-bottom: 80px;">
+            <!-- 章节内容 -->
+            <div class="tab-content active" id="chapters">
+                <div class="chapter-list">
+                    <!-- 第一章 -->
+                    <div class="chapter-item" onclick="toggleChapter(this)">
+                        <div class="chapter-header">
+                            <div class="chapter-info">
+                                <div class="chapter-number completed">1</div>
+                                <div class="chapter-details">
+                                    <h3 class="chapter-title">供应链管理概述</h3>
+                                    <div class="chapter-meta">
+                                        <span><i class="fas fa-video"></i> 4课时</span>
+                                        <span><i class="fas fa-check-circle"></i> 已完成</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <i class="fas fa-chevron-down chapter-toggle"></i>
+                        </div>
+                        <div class="lesson-list">
+                            <div class="lesson-item" onclick="playLesson(1, 1)">
+                                <div class="lesson-info">
+                                    <div class="lesson-title">1.1 供应链的概念与特征</div>
+                                    <div class="lesson-meta">
+                                        <span><i class="fas fa-play-circle"></i> 视频</span>
+                                        <span>15分钟</span>
+                                    </div>
+                                </div>
+                                <div class="lesson-status completed">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                            </div>
+                            <div class="lesson-item" onclick="playLesson(1, 2)">
+                                <div class="lesson-info">
+                                    <div class="lesson-title">1.2 供应链的类型与结构</div>
+                                    <div class="lesson-meta">
+                                        <span><i class="fas fa-play-circle"></i> 视频</span>
+                                        <span>20分钟</span>
+                                    </div>
+                                </div>
+                                <div class="lesson-status completed">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                            </div>
+                            <div class="lesson-item" onclick="playLesson(1, 3)">
+                                <div class="lesson-info">
+                                    <div class="lesson-title">1.3 供应链管理的重要性</div>
+                                    <div class="lesson-meta">
+                                        <span><i class="fas fa-play-circle"></i> 视频</span>
+                                        <span>18分钟</span>
+                                    </div>
+                                </div>
+                                <div class="lesson-status completed">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                            </div>
+                            <div class="lesson-item" onclick="playLesson(1, 4)">
+                                <div class="lesson-info">
+                                    <div class="lesson-title">1.4 章节测试</div>
+                                    <div class="lesson-meta">
+                                        <span><i class="fas fa-clipboard-check"></i> 测试</span>
+                                        <span>10题</span>
+                                    </div>
+                                </div>
+                                <div class="lesson-status completed">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 第二章 -->
+                    <div class="chapter-item expanded" onclick="toggleChapter(this)">
+                        <div class="chapter-header">
+                            <div class="chapter-info">
+                                <div class="chapter-number">2</div>
+                                <div class="chapter-details">
+                                    <h3 class="chapter-title">采购与供应商管理</h3>
+                                    <div class="chapter-meta">
+                                        <span><i class="fas fa-video"></i> 5课时</span>
+                                        <span><i class="fas fa-clock"></i> 进行中</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <i class="fas fa-chevron-down chapter-toggle"></i>
+                        </div>
+                        <div class="lesson-list">
+                            <div class="lesson-item" onclick="playLesson(2, 1)">
+                                <div class="lesson-info">
+                                    <div class="lesson-title">2.1 采购管理的概念与流程</div>
+                                    <div class="lesson-meta">
+                                        <span><i class="fas fa-play-circle"></i> 视频</span>
+                                        <span>22分钟</span>
+                                    </div>
+                                </div>
+                                <div class="lesson-status completed">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                            </div>
+                            <div class="lesson-item" onclick="playLesson(2, 2)">
+                                <div class="lesson-info">
+                                    <div class="lesson-title">2.2 供应商选择与评估</div>
+                                    <div class="lesson-meta">
+                                        <span><i class="fas fa-play-circle"></i> 视频</span>
+                                        <span>25分钟</span>
+                                    </div>
+                                </div>
+                                <div class="lesson-status current">
+                                    <i class="fas fa-play-circle"></i>
+                                </div>
+                            </div>
+                            <div class="lesson-item" onclick="playLesson(2, 3)">
+                                <div class="lesson-info">
+                                    <div class="lesson-title">2.3 供应商关系管理</div>
+                                    <div class="lesson-meta">
+                                        <span><i class="fas fa-play-circle"></i> 视频</span>
+                                        <span>20分钟</span>
+                                    </div>
+                                </div>
+                                <div class="lesson-status">
+                                    <i class="fas fa-lock"></i>
+                                </div>
+                            </div>
+                            <div class="lesson-item" onclick="playLesson(2, 4)">
+                                <div class="lesson-info">
+                                    <div class="lesson-title">2.4 采购谈判技巧</div>
+                                    <div class="lesson-meta">
+                                        <span><i class="fas fa-play-circle"></i> 视频</span>
+                                        <span>18分钟</span>
+                                    </div>
+                                </div>
+                                <div class="lesson-status">
+                                    <i class="fas fa-lock"></i>
+                                </div>
+                            </div>
+                            <div class="lesson-item" onclick="playLesson(2, 5)">
+                                <div class="lesson-info">
+                                    <div class="lesson-title">2.5 章节测试</div>
+                                    <div class="lesson-meta">
+                                        <span><i class="fas fa-clipboard-check"></i> 测试</span>
+                                        <span>12题</span>
+                                    </div>
+                                </div>
+                                <div class="lesson-status">
+                                    <i class="fas fa-lock"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 第三章 -->
+                    <div class="chapter-item" onclick="toggleChapter(this)">
+                        <div class="chapter-header">
+                            <div class="chapter-info">
+                                <div class="chapter-number locked">3</div>
+                                <div class="chapter-details">
+                                    <h3 class="chapter-title">库存管理与控制</h3>
+                                    <div class="chapter-meta">
+                                        <span><i class="fas fa-video"></i> 6课时</span>
+                                        <span><i class="fas fa-lock"></i> 未解锁</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <i class="fas fa-chevron-down chapter-toggle"></i>
+                        </div>
+                        <div class="lesson-list">
+                            <div class="lesson-item">
+                                <div class="lesson-info">
+                                    <div class="lesson-title">3.1 库存管理基础</div>
+                                    <div class="lesson-meta">
+                                        <span><i class="fas fa-lock"></i> 未解锁</span>
+                                    </div>
+                                </div>
+                                <div class="lesson-status">
+                                    <i class="fas fa-lock"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 作业内容 -->
+            <div class="tab-content" id="assignments">
+                <div class="assignment-list">
+                    <div class="assignment-item urgent">
+                        <div class="assignment-header">
+                            <div class="assignment-title">第二章：采购与供应商管理作业</div>
+                            <span class="assignment-type type-homework">作业</span>
+                        </div>
+                        <div class="assignment-desc">
+                            完成课后习题1-8题，重点掌握供应商选择评估方法
+                        </div>
+                        <div class="assignment-meta">
+                            <div class="assignment-deadline">
+                                <i class="fas fa-clock"></i>
+                                <span>今天 23:59 截止</span>
+                            </div>
+                            <button class="assignment-action" onclick="startAssignment('homework1')">开始作答</button>
+                        </div>
+                    </div>
+
+                    <div class="assignment-item due-soon">
+                        <div class="assignment-header">
+                            <div class="assignment-title">期中考试：供应链基础知识</div>
+                            <span class="assignment-type type-exam">考试</span>
+                        </div>
+                        <div class="assignment-desc">
+                            涵盖第1-2章内容，考试时长90分钟，总分100分
+                        </div>
+                        <div class="assignment-meta">
+                            <div class="assignment-deadline">
+                                <i class="fas fa-clock"></i>
+                                <span>明天 14:00 开始</span>
+                            </div>
+                            <button class="assignment-action" onclick="startAssignment('exam1')">查看详情</button>
+                        </div>
+                    </div>
+
+                    <div class="assignment-item">
+                        <div class="assignment-header">
+                            <div class="assignment-title">案例分析：某企业供应链优化</div>
+                            <span class="assignment-type type-quiz">讨论</span>
+                        </div>
+                        <div class="assignment-desc">
+                            分析案例中的供应链问题，提出改进建议
+                        </div>
+                        <div class="assignment-meta">
+                            <div class="assignment-deadline">
+                                <i class="fas fa-clock"></i>
+                                <span>3天后截止</span>
+                            </div>
+                            <button class="assignment-action" onclick="startAssignment('discussion1')">参与讨论</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 资料内容 -->
+            <div class="tab-content" id="resources">
+                <div class="resource-list">
+                    <div class="resource-item">
+                        <div class="resource-icon pdf">
+                            <i class="fas fa-file-pdf"></i>
+                        </div>
+                        <div class="resource-info">
+                            <div class="resource-title">供应链管理基础教材.pdf</div>
+                            <div class="resource-meta">PDF文档 · 15.2MB · 2024-01-15</div>
+                        </div>
+                        <button class="resource-action" onclick="downloadResource('textbook')">下载</button>
+                    </div>
+
+                    <div class="resource-item">
+                        <div class="resource-icon ppt">
+                            <i class="fas fa-file-powerpoint"></i>
+                        </div>
+                        <div class="resource-info">
+                            <div class="resource-title">第一章课件.pptx</div>
+                            <div class="resource-meta">PPT文档 · 8.5MB · 2024-01-20</div>
+                        </div>
+                        <button class="resource-action" onclick="downloadResource('ppt1')">下载</button>
+                    </div>
+
+                    <div class="resource-item">
+                        <div class="resource-icon video">
+                            <i class="fas fa-video"></i>
+                        </div>
+                        <div class="resource-info">
+                            <div class="resource-title">供应链管理实战案例视频</div>
+                            <div class="resource-meta">视频文件 · 256MB · 2024-01-25</div>
+                        </div>
+                        <button class="resource-action" onclick="playResource('video1')">播放</button>
+                    </div>
+
+                    <div class="resource-item">
+                        <div class="resource-icon doc">
+                            <i class="fas fa-file-word"></i>
+                        </div>
+                        <div class="resource-info">
+                            <div class="resource-title">课后习题答案.docx</div>
+                            <div class="resource-meta">Word文档 · 2.1MB · 2024-01-18</div>
+                        </div>
+                        <button class="resource-action" onclick="downloadResource('answers')">下载</button>
+                    </div>
+
+                    <div class="resource-item">
+                        <div class="resource-icon link">
+                            <i class="fas fa-link"></i>
+                        </div>
+                        <div class="resource-info">
+                            <div class="resource-title">供应链管理相关网站链接</div>
+                            <div class="resource-meta">外部链接 · 2024-01-22</div>
+                        </div>
+                        <button class="resource-action" onclick="openResource('links')">访问</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 讨论内容 -->
+            <div class="tab-content" id="discussion">
+                <div class="discussion-list">
+                    <div class="discussion-item" onclick="openDiscussion(1)">
+                        <div class="discussion-header">
+                            <img src="https://via.placeholder.com/32" alt="用户头像" class="discussion-avatar">
+                            <div class="discussion-user">
+                                <div class="discussion-name">王小明</div>
+                                <div class="discussion-time">2小时前</div>
+                            </div>
+                        </div>
+                        <h4 class="discussion-title">关于供应商选择标准的问题</h4>
+                        <div class="discussion-content">
+                            在选择供应商时，除了价格因素，还应该考虑哪些关键指标？希望老师和同学们能给出一些建议...
+                        </div>
+                        <div class="discussion-stats">
+                            <div class="discussion-stat">
+                                <i class="fas fa-comment"></i>
+                                <span>12回复</span>
+                            </div>
+                            <div class="discussion-stat">
+                                <i class="fas fa-eye"></i>
+                                <span>56查看</span>
+                            </div>
+                            <div class="discussion-stat">
+                                <i class="fas fa-thumbs-up"></i>
+                                <span>8赞</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="discussion-item" onclick="openDiscussion(2)">
+                        <div class="discussion-header">
+                            <img src="https://via.placeholder.com/32" alt="用户头像" class="discussion-avatar">
+                            <div class="discussion-user">
+                                <div class="discussion-name">李小红</div>
+                                <div class="discussion-time">5小时前</div>
+                            </div>
+                        </div>
+                        <h4 class="discussion-title">分享一个供应链优化的案例</h4>
+                        <div class="discussion-content">
+                            今天看到一个很有意思的案例，某电商公司通过优化仓储布局，将配送时间缩短了30%...
+                        </div>
+                        <div class="discussion-stats">
+                            <div class="discussion-stat">
+                                <i class="fas fa-comment"></i>
+                                <span>8回复</span>
+                            </div>
+                            <div class="discussion-stat">
+                                <i class="fas fa-eye"></i>
+                                <span>42查看</span>
+                            </div>
+                            <div class="discussion-stat">
+                                <i class="fas fa-thumbs-up"></i>
+                                <span>15赞</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="discussion-item" onclick="openDiscussion(3)">
+                        <div class="discussion-header">
+                            <img src="https://via.placeholder.com/32" alt="用户头像" class="discussion-avatar">
+                            <div class="discussion-user">
+                                <div class="discussion-name">张老师</div>
+                                <div class="discussion-time">1天前</div>
+                            </div>
+                        </div>
+                        <h4 class="discussion-title">【重要】期中考试复习要点</h4>
+                        <div class="discussion-content">
+                            同学们好，期中考试即将开始，以下是重点复习内容：1. 供应链基本概念 2. 采购管理流程...
+                        </div>
+                        <div class="discussion-stats">
+                            <div class="discussion-stat">
+                                <i class="fas fa-comment"></i>
+                                <span>25回复</span>
+                            </div>
+                            <div class="discussion-stat">
+                                <i class="fas fa-eye"></i>
+                                <span>128查看</span>
+                            </div>
+                            <div class="discussion-stat">
+                                <i class="fas fa-thumbs-up"></i>
+                                <span>32赞</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 浮动操作按钮 -->
+        <button class="fab" onclick="createNewPost()">
+            <i class="fas fa-plus"></i>
+        </button>
+
+        <!-- 底部导航栏 -->
+        <nav class="tabbar">
+            <div class="tabbar-content">
+                <a href="mobile-student-dashboard.html" class="tabbar-item">
+                    <i class="fas fa-home tabbar-icon"></i>
+                    <span class="tabbar-text">首页</span>
+                </a>
+                <a href="#" class="tabbar-item active">
+                    <i class="fas fa-book tabbar-icon"></i>
+                    <span class="tabbar-text">课程</span>
+                </a>
+                <a href="#" class="tabbar-item">
+                    <i class="fas fa-tasks tabbar-icon"></i>
+                    <span class="tabbar-text">作业</span>
+                </a>
+                <a href="#" class="tabbar-item">
+                    <i class="fas fa-user tabbar-icon"></i>
+                    <span class="tabbar-text">我的</span>
+                </a>
+            </div>
+        </nav>
+    </div>
+
+    <script>
+        // 课程学习页面逻辑
+        document.addEventListener('DOMContentLoaded', function() {
+            initCoursePage();
+        });
+
+        function initCoursePage() {
+            // 绑定事件监听器
+            bindCourseEventListeners();
+            
+            // 加载课程数据
+            loadCourseData();
+            
+            // 初始化进度动画
+            animateProgress();
+        }
+
+        function bindCourseEventListeners() {
+            // 分享按钮
+            const shareBtn = document.querySelector('.navbar-action .fa-share-alt').parentElement;
+            if (shareBtn) {
+                shareBtn.addEventListener('click', function() {
+                    shareCourse();
+                });
+            }
+
+            // 更多选项按钮
+            const moreBtn = document.querySelector('.navbar-action .fa-ellipsis-v').parentElement;
+            if (moreBtn) {
+                moreBtn.addEventListener('click', function() {
+                    showMoreOptions();
+                });
+            }
+        }
+
+        function loadCourseData() {
+            // 加载课程数据
+            console.log('加载课程数据...');
+            
+            // 加载章节列表
+            loadChapters();
+            
+            // 加载作业列表
+            loadAssignments();
+            
+            // 加载资料列表
+            loadResources();
+            
+            // 加载讨论列表
+            loadDiscussions();
+        }
+
+        function loadChapters() {
+            console.log('加载章节列表...');
+        }
+
+        function loadAssignments() {
+            console.log('加载作业列表...');
+        }
+
+        function loadResources() {
+            console.log('加载资料列表...');
+        }
+
+        function loadDiscussions() {
+            console.log('加载讨论列表...');
+        }
+
+        function animateProgress() {
+            // 为进度条添加动画效果
+            const progressBar = document.querySelector('.progress-bar-fill');
+            if (progressBar) {
+                const targetWidth = progressBar.style.width;
+                progressBar.style.width = '0%';
+                
+                setTimeout(() => {
+                    progressBar.style.transition = 'width 1s ease-out';
+                    progressBar.style.width = targetWidth;
+                }, 500);
+            }
+        }
+
+        function switchTab(tabName) {
+            // 切换标签页
+            const tabs = document.querySelectorAll('.tab-item');
+            const contents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            contents.forEach(content => content.classList.remove('active'));
+            
+            event.target.closest('.tab-item').classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+            
+            // 加载对应标签页的数据
+            switch(tabName) {
+                case 'chapters':
+                    loadChapters();
+                    break;
+                case 'assignments':
+                    loadAssignments();
+                    break;
+                case 'resources':
+                    loadResources();
+                    break;
+                case 'discussion':
+                    loadDiscussions();
+                    break;
+            }
+        }
+
+        function toggleChapter(chapterElement) {
+            // 切换章节展开/收起
+            chapterElement.classList.toggle('expanded');
+        }
+
+        function playLesson(chapterNumber, lessonNumber) {
+            console.log(`播放第${chapterNumber}章第${lessonNumber}课时`);
+            showToast('正在加载视频...', 'info');
+            
+            // 这里可以跳转到视频播放页面
+            setTimeout(() => {
+                showToast('视频播放功能开发中...', 'info');
+            }, 1000);
+        }
+
+        function startAssignment(assignmentId) {
+            console.log('开始作业:', assignmentId);
+            showToast('正在打开作业...', 'info');
+        }
+
+        function downloadResource(resourceId) {
+            console.log('下载资料:', resourceId);
+            showToast('开始下载...', 'success');
+        }
+
+        function playResource(resourceId) {
+            console.log('播放资源:', resourceId);
+            showToast('正在播放视频...', 'info');
+        }
+
+        function openResource(resourceId) {
+            console.log('打开资源:', resourceId);
+            showToast('正在打开链接...', 'info');
+        }
+
+        function openDiscussion(discussionId) {
+            console.log('打开讨论:', discussionId);
+            showToast('正在进入讨论...', 'info');
+        }
+
+        function createNewPost() {
+            console.log('创建新帖子');
+            showToast('发帖功能开发中...', 'info');
+        }
+
+        function goBack() {
+            window.history.back();
+        }
+
+        function shareCourse() {
+            console.log('分享课程');
+            showToast('分享功能开发中...', 'info');
+        }
+
+        function showMoreOptions() {
+            console.log('显示更多选项');
+            showToast('更多功能开发中...', 'info');
+        }
+
+        function showToast(message, type = 'info', duration = 3000) {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<span>${message}</span>`;
+            toast.style.cssText = `
+                position: fixed;
+                top: 80px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: var(--${type});
+                color: white;
+                padding: 12px 20px;
+                border-radius: 8px;
+                z-index: 9999;
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            `;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '1';
+            }, 100);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => {
+                    document.body.removeChild(toast);
+                }, 300);
+            }, duration);
+        }
+
+        // 页面可见性变化处理
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) {
+                // 页面重新可见时，刷新数据
+                loadCourseData();
+            }
+        });
+
+        // 网络状态监听
+        window.addEventListener('online', function() {
+            showToast('网络已连接', 'success');
+            loadCourseData();
+        });
+
+        window.addEventListener('offline', function() {
+            showToast('网络已断开', 'warning');
+        });
+    </script>
+</body>
+</html>
