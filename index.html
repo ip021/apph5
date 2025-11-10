@@ -6,28 +6,94 @@
     <title>登录 - 供应链实训课程系统</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        /* 引入通用组件库样式 */
-        @import url('./mobile-components.css');
-
-        /* ========== 登录页面特定样式 ========== */
-        .login-container {
-            min-height: 100vh;
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-            display: flex;
-            flex-direction: column;
-            position: relative;
-            overflow: hidden;
+        /* ========== CSS变量定义 ========== */
+        :root {
+            /* 主色调 */
+            --primary: #4F46E5;
+            --primary-dark: #4338CA;
+            --primary-light: #818CF8;
+            --secondary: #06B6D4;
+            --accent: #F59E0B;
+            
+            /* 功能色彩 */
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --info: #3B82F6;
+            
+            /* 中性色彩 */
+            --white: #FFFFFF;
+            --gray-50: #F9FAFB;
+            --gray-100: #F3F4F6;
+            --gray-200: #E5E7EB;
+            --gray-300: #D1D5DB;
+            --gray-400: #9CA3AF;
+            --gray-500: #6B7280;
+            --gray-600: #4B5563;
+            --gray-700: #374151;
+            --gray-800: #1F2937;
+            --gray-900: #111827;
+            
+            /* 间距系统 */
+            --spacing-xs: 4px;
+            --spacing-sm: 8px;
+            --spacing: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+            --spacing-2xl: 48px;
+            
+            /* 圆角系统 */
+            --radius-sm: 4px;
+            --radius: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+            --radius-2xl: 24px;
+            --radius-full: 9999px;
+            
+            /* 阴影系统 */
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            
+            /* 过渡动画 */
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-fast: all 0.15s ease-out;
         }
 
-        /* 背景装饰 */
-        .login-bg-decoration {
-            position: absolute;
+        /* ========== 基础重置 ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+            -webkit-text-size-adjust: 100%;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            line-height: 1.5;
+            color: var(--gray-900);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ========== 背景装饰 ========== */
+        .bg-decoration {
+            position: fixed;
             top: 0;
             left: 0;
             right: 0;
             bottom: 0;
             overflow: hidden;
-            z-index: 1;
+            z-index: 0;
         }
 
         .bg-shape {
@@ -38,132 +104,199 @@
         }
 
         .bg-shape:nth-child(1) {
-            width: 200px;
-            height: 200px;
-            top: -100px;
-            right: -50px;
+            width: 80px;
+            height: 80px;
+            top: 20%;
+            left: 10%;
             animation-delay: 0s;
         }
 
         .bg-shape:nth-child(2) {
-            width: 150px;
-            height: 150px;
-            bottom: -75px;
-            left: -50px;
+            width: 120px;
+            height: 120px;
+            top: 60%;
+            right: 10%;
             animation-delay: 2s;
         }
 
         .bg-shape:nth-child(3) {
-            width: 100px;
-            height: 100px;
-            top: 50%;
-            right: 10%;
+            width: 60px;
+            height: 60px;
+            bottom: 20%;
+            left: 30%;
             animation-delay: 4s;
         }
 
         @keyframes float {
-            0%, 100% { transform: translateY(0) rotate(0deg); }
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
             50% { transform: translateY(-20px) rotate(180deg); }
         }
 
-        /* 登录内容 */
-        .login-content {
-            flex: 1;
+        /* ========== 登录容器 ========== */
+        .login-container {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
             justify-content: center;
-            align-items: center;
             padding: var(--spacing-lg) var(--spacing);
-            position: relative;
-            z-index: 2;
+            max-width: 480px;
+            margin: 0 auto;
         }
 
-        .login-header {
+        /* ========== Logo区域 ========== */
+        .logo-section {
             text-align: center;
-            margin-bottom: var(--spacing-xl);
+            margin-bottom: var(--spacing-2xl);
+            animation: fadeInDown 0.8s ease-out;
         }
 
-        .login-logo {
+        .logo {
             width: 80px;
             height: 80px;
             background: var(--white);
-            border-radius: var(--radius-lg);
+            border-radius: var(--radius-2xl);
             display: flex;
             align-items: center;
             justify-content: center;
             margin: 0 auto var(--spacing);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-        }
-
-        .login-logo i {
-            font-size: 40px;
+            box-shadow: var(--shadow-xl);
+            font-size: 2rem;
             color: var(--primary);
         }
 
-        .login-title {
+        .app-title {
             color: var(--white);
-            font-size: var(--text-2xl);
+            font-size: 1.5rem;
             font-weight: 700;
             margin-bottom: var(--spacing-xs);
         }
 
-        .login-subtitle {
+        .app-subtitle {
             color: rgba(255, 255, 255, 0.8);
-            font-size: var(--text-sm);
+            font-size: 0.875rem;
         }
 
-        /* 登录表单 */
-        .login-form {
-            width: 100%;
-            max-width: 400px;
-            background: rgba(255, 255, 255, 0.95);
+        /* ========== 登录卡片 ========== */
+        .login-card {
+            background: var(--white);
+            border-radius: var(--radius-2xl);
+            padding: var(--spacing-2xl);
+            box-shadow: var(--shadow-xl);
             backdrop-filter: blur(10px);
-            border-radius: var(--radius-lg);
-            padding: var(--spacing-lg);
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: fadeInUp 0.8s ease-out;
+            margin-bottom: var(--spacing);
         }
 
+        /* ========== 角色选择 ========== */
+        .role-selector {
+            display: flex;
+            gap: var(--spacing);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .role-option {
+            flex: 1;
+            padding: var(--spacing) var(--spacing-sm);
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-lg);
+            background: var(--white);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .role-option:hover {
+            border-color: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .role-option.active {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+        }
+
+        .role-option.active::before {
+            content: '✓';
+            position: absolute;
+            top: var(--spacing-xs);
+            right: var(--spacing-xs);
+            width: 20px;
+            height: 20px;
+            background: var(--white);
+            color: var(--primary);
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .role-icon {
+            font-size: 1.5rem;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .role-text {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        /* ========== 表单样式 ========== */
         .form-group {
-            margin-bottom: var(--spacing);
+            margin-bottom: var(--spacing-lg);
         }
 
         .form-label {
             display: block;
-            font-size: var(--text-sm);
+            margin-bottom: var(--spacing-sm);
+            font-size: 0.875rem;
             font-weight: 500;
-            color: var(--dark);
-            margin-bottom: var(--spacing-xs);
+            color: var(--gray-700);
         }
 
-        .form-input-wrapper {
+        .input-wrapper {
             position: relative;
         }
 
         .form-input {
             width: 100%;
             padding: var(--spacing) var(--spacing) var(--spacing) 48px;
-            border: 2px solid var(--gray-light);
-            border-radius: var(--radius);
-            font-size: var(--text);
-            background: var(--white);
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-lg);
+            font-size: 1rem;
             transition: var(--transition);
-            box-sizing: border-box;
+            background: var(--white);
         }
 
         .form-input:focus {
             outline: none;
             border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
         }
 
-        .form-input-icon {
+        .form-input.error {
+            border-color: var(--danger);
+        }
+
+        .input-icon {
             position: absolute;
             left: var(--spacing);
             top: 50%;
             transform: translateY(-50%);
-            color: var(--gray);
-            font-size: var(--text);
+            color: var(--gray-400);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-input:focus ~ .input-icon {
+            color: var(--primary);
         }
 
         .password-toggle {
@@ -173,10 +306,10 @@
             transform: translateY(-50%);
             background: none;
             border: none;
-            color: var(--gray);
+            color: var(--gray-400);
             cursor: pointer;
-            padding: 4px;
-            font-size: var(--text);
+            font-size: 1rem;
+            padding: var(--spacing-xs);
             transition: var(--transition);
         }
 
@@ -184,169 +317,158 @@
             color: var(--primary);
         }
 
-        /* 角色选择 */
-        .role-selector {
-            display: flex;
-            gap: var(--spacing);
-            margin-bottom: var(--spacing);
-        }
-
-        .role-option {
-            flex: 1;
-            position: relative;
-        }
-
-        .role-option input[type="radio"] {
-            position: absolute;
-            opacity: 0;
-        }
-
-        .role-option label {
-            display: block;
-            padding: var(--spacing);
-            text-align: center;
-            border: 2px solid var(--gray-light);
-            border-radius: var(--radius);
-            cursor: pointer;
-            transition: var(--transition);
-            font-size: var(--text-sm);
-            font-weight: 500;
-            color: var(--gray);
-        }
-
-        .role-option input[type="radio"]:checked + label {
-            background: var(--primary);
-            border-color: var(--primary);
-            color: var(--white);
-        }
-
-        .role-option label:hover {
-            border-color: var(--primary);
-            color: var(--primary);
-        }
-
-        .role-option input[type="radio"]:checked + label:hover {
-            color: var(--white);
-        }
-
-        /* 记住我和忘记密码 */
+        /* ========== 记住密码和忘记密码 ========== */
         .form-options {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: var(--spacing);
+            margin-bottom: var(--spacing-xl);
         }
 
         .checkbox-wrapper {
             display: flex;
             align-items: center;
-            gap: var(--spacing-xs);
+            gap: var(--spacing-sm);
         }
 
-        .checkbox-wrapper input[type="checkbox"] {
+        .checkbox {
             width: 18px;
             height: 18px;
-            accent-color: var(--primary);
+            border: 2px solid var(--gray-300);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            position: relative;
+            transition: var(--transition);
         }
 
-        .checkbox-wrapper label {
-            font-size: var(--text-sm);
-            color: var(--gray);
+        .checkbox.checked {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .checkbox.checked::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--white);
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .checkbox-label {
+            font-size: 0.875rem;
+            color: var(--gray-600);
             cursor: pointer;
         }
 
-        .forgot-password {
-            font-size: var(--text-sm);
+        .forgot-link {
+            font-size: 0.875rem;
             color: var(--primary);
             text-decoration: none;
             transition: var(--transition);
         }
 
-        .forgot-password:hover {
+        .forgot-link:hover {
             color: var(--primary-dark);
             text-decoration: underline;
         }
 
-        /* 登录按钮 */
+        /* ========== 登录按钮 ========== */
         .login-button {
             width: 100%;
-            padding: var(--spacing);
-            background: var(--primary);
+            padding: var(--spacing) var(--spacing-xl);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
             color: var(--white);
             border: none;
-            border-radius: var(--radius);
-            font-size: var(--text);
+            border-radius: var(--radius-lg);
+            font-size: 1rem;
             font-weight: 600;
             cursor: pointer;
             transition: var(--transition);
-            margin-bottom: var(--spacing);
+            position: relative;
+            overflow: hidden;
         }
 
         .login-button:hover {
-            background: var(--primary-dark);
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
         }
 
         .login-button:active {
             transform: translateY(0);
         }
 
-        .login-button:disabled {
-            background: var(--gray-light);
-            cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
+        .login-button.loading {
+            pointer-events: none;
+            opacity: 0.8;
         }
 
-        /* 分割线 */
+        .login-button.loading::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--white);
+            border-radius: 50%;
+            border-top-color: transparent;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        /* ========== 分隔线 ========== */
         .divider {
             display: flex;
             align-items: center;
-            margin: var(--spacing) 0;
-            color: var(--gray);
-            font-size: var(--text-sm);
+            margin: var(--spacing-xl) 0;
         }
 
-        .divider::before,
-        .divider::after {
-            content: '';
+        .divider-line {
             flex: 1;
             height: 1px;
-            background: var(--gray-light);
+            background: var(--gray-200);
         }
 
-        .divider span {
+        .divider-text {
             padding: 0 var(--spacing);
+            font-size: 0.875rem;
+            color: var(--gray-500);
         }
 
-        /* 第三方登录 */
+        /* ========== 第三方登录 ========== */
         .social-login {
             display: flex;
             gap: var(--spacing);
+            margin-bottom: var(--spacing-lg);
         }
 
         .social-button {
             flex: 1;
             padding: var(--spacing);
-            border: 2px solid var(--gray-light);
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-lg);
             background: var(--white);
-            border-radius: var(--radius);
             cursor: pointer;
             transition: var(--transition);
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: var(--spacing-xs);
-            font-size: var(--text-sm);
-            color: var(--gray);
+            gap: var(--spacing-sm);
+            font-size: 0.875rem;
+            color: var(--gray-700);
         }
 
         .social-button:hover {
-            border-color: var(--primary);
-            color: var(--primary);
-            transform: translateY(-1px);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-color: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
         }
 
         .social-button.wechat {
@@ -369,12 +491,11 @@
             color: var(--white);
         }
 
-        /* 注册链接 */
+        /* ========== 注册链接 ========== */
         .register-link {
             text-align: center;
-            margin-top: var(--spacing);
-            font-size: var(--text-sm);
-            color: rgba(255, 255, 255, 0.8);
+            color: var(--white);
+            font-size: 0.875rem;
         }
 
         .register-link a {
@@ -389,25 +510,14 @@
             border-bottom-color: transparent;
         }
 
-        /* 版本信息 */
-        .version-info {
-            position: absolute;
-            bottom: var(--spacing);
-            left: 0;
-            right: 0;
-            text-align: center;
-            color: rgba(255, 255, 255, 0.6);
-            font-size: var(--text-xs);
-            z-index: 2;
-        }
-
-        /* 错误提示 */
+        /* ========== 错误提示 ========== */
         .error-message {
-            background: var(--danger-light);
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
             color: var(--danger);
             padding: var(--spacing);
             border-radius: var(--radius);
-            font-size: var(--text-sm);
+            font-size: 0.875rem;
             margin-bottom: var(--spacing);
             display: none;
             animation: shake 0.5s ease-in-out;
@@ -419,514 +529,539 @@
 
         @keyframes shake {
             0%, 100% { transform: translateX(0); }
-            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
-            20%, 40%, 60%, 80% { transform: translateX(5px); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
         }
 
-        /* 加载状态 */
-        .loading {
-            display: none;
-            width: 20px;
-            height: 20px;
-            border: 2px solid var(--white);
-            border-top: 2px solid transparent;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
+        /* ========== 成功提示 ========== */
+        .success-toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: var(--success);
+            color: var(--white);
+            padding: var(--spacing) var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            transition: var(--transition);
+            font-size: 0.875rem;
         }
 
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+        .success-toast.show {
+            transform: translateX(-50%) translateY(0);
         }
 
-        .login-button.loading .button-text {
-            display: none;
+        /* ========== 动画效果 ========== */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
-        .login-button.loading .loading {
-            display: inline-block;
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
-        /* 响应式调整 */
+        /* ========== 响应式设计 ========== */
         @media (max-width: 480px) {
-            .login-content {
-                padding: var(--spacing) var(--spacing);
+            .login-container {
+                padding: var(--spacing) var(--spacing-sm);
             }
             
-            .login-form {
-                padding: var(--spacing);
+            .login-card {
+                padding: var(--spacing-lg);
             }
             
-            .login-title {
-                font-size: var(--text-xl);
+            .app-title {
+                font-size: 1.25rem;
             }
             
-            .social-login {
-                flex-direction: column;
+            .logo {
+                width: 64px;
+                height: 64px;
+                font-size: 1.5rem;
             }
         }
 
-        /* 安全区域适配 */
+        /* ========== 安全区域适配 ========== */
         @supports (padding: max(0px)) {
             .login-container {
-                padding-bottom: max(var(--spacing), env(safe-area-inset-bottom));
+                padding-bottom: max(var(--spacing-lg), env(safe-area-inset-bottom));
+            }
+        }
+
+        /* ========== 深色模式支持 ========== */
+        @media (prefers-color-scheme: dark) {
+            .login-card {
+                background: rgba(31, 41, 55, 0.95);
+                color: var(--white);
+            }
+            
+            .form-input {
+                background: rgba(55, 65, 81, 0.5);
+                color: var(--white);
+                border-color: rgba(75, 85, 99, 0.5);
+            }
+            
+            .role-option {
+                background: rgba(55, 65, 81, 0.5);
+                border-color: rgba(75, 85, 99, 0.5);
+                color: var(--white);
+            }
+            
+            .social-button {
+                background: rgba(55, 65, 81, 0.5);
+                border-color: rgba(75, 85, 99, 0.5);
+                color: var(--white);
             }
         }
     </style>
 </head>
 <body>
+    <!-- 背景装饰 -->
+    <div class="bg-decoration">
+        <div class="bg-shape"></div>
+        <div class="bg-shape"></div>
+        <div class="bg-shape"></div>
+    </div>
+
+    <!-- 登录容器 -->
     <div class="login-container">
-        <!-- 背景装饰 -->
-        <div class="login-bg-decoration">
-            <div class="bg-shape"></div>
-            <div class="bg-shape"></div>
-            <div class="bg-shape"></div>
+        <!-- Logo区域 -->
+        <div class="logo-section">
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+            </div>
+            <h1 class="app-title">供应链实训系统</h1>
+            <p class="app-subtitle">专业的供应链管理学习平台</p>
         </div>
 
-        <!-- 登录内容 -->
-        <div class="login-content">
-            <!-- 登录头部 -->
-            <div class="login-header">
-                <div class="login-logo">
-                    <i class="fas fa-graduation-cap"></i>
+        <!-- 登录卡片 -->
+        <div class="login-card">
+            <!-- 错误提示 -->
+            <div class="error-message" id="errorMessage">
+                用户名或密码错误，请重试
+            </div>
+
+            <!-- 角色选择 -->
+            <div class="role-selector">
+                <div class="role-option active" onclick="selectRole('student', this)">
+                    <div class="role-icon">👨‍🎓</div>
+                    <div class="role-text">学生</div>
                 </div>
-                <h1 class="login-title">供应链实训课程系统</h1>
-                <p class="login-subtitle">专业的供应链管理学习平台</p>
+                <div class="role-option" onclick="selectRole('teacher', this)">
+                    <div class="role-icon">👨‍🏫</div>
+                    <div class="role-text">教师</div>
+                </div>
             </div>
 
             <!-- 登录表单 -->
-            <form class="login-form" id="loginForm">
-                <!-- 错误提示 -->
-                <div class="error-message" id="errorMessage">
-                    用户名或密码错误，请重新输入
-                </div>
-
-                <!-- 角色选择 -->
-                <div class="form-group">
-                    <label class="form-label">选择角色</label>
-                    <div class="role-selector">
-                        <div class="role-option">
-                            <input type="radio" id="teacher" name="role" value="teacher" checked>
-                            <label for="teacher">
-                                <i class="fas fa-chalkboard-teacher"></i> 教师
-                            </label>
-                        </div>
-                        <div class="role-option">
-                            <input type="radio" id="student" name="role" value="student">
-                            <label for="student">
-                                <i class="fas fa-user-graduate"></i> 学生
-                            </label>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 用户名 -->
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <!-- 用户名输入 -->
                 <div class="form-group">
                     <label class="form-label" for="username">用户名</label>
-                    <div class="form-input-wrapper">
-                        <i class="fas fa-user form-input-icon"></i>
+                    <div class="input-wrapper">
                         <input 
                             type="text" 
                             id="username" 
-                            name="username" 
                             class="form-input" 
                             placeholder="请输入用户名"
                             required
                             autocomplete="username"
                         >
+                        <i class="fas fa-user input-icon"></i>
                     </div>
                 </div>
 
-                <!-- 密码 -->
+                <!-- 密码输入 -->
                 <div class="form-group">
                     <label class="form-label" for="password">密码</label>
-                    <div class="form-input-wrapper">
-                        <i class="fas fa-lock form-input-icon"></i>
+                    <div class="input-wrapper">
                         <input 
                             type="password" 
                             id="password" 
-                            name="password" 
                             class="form-input" 
                             placeholder="请输入密码"
                             required
                             autocomplete="current-password"
                         >
-                        <button type="button" class="password-toggle" id="passwordToggle">
-                            <i class="fas fa-eye"></i>
+                        <i class="fas fa-lock input-icon"></i>
+                        <button type="button" class="password-toggle" onclick="togglePassword()">
+                            <i class="fas fa-eye" id="passwordToggleIcon"></i>
                         </button>
                     </div>
                 </div>
 
-                <!-- 记住我和忘记密码 -->
+                <!-- 记住密码和忘记密码 -->
                 <div class="form-options">
                     <div class="checkbox-wrapper">
-                        <input type="checkbox" id="remember" name="remember">
-                        <label for="remember">记住我</label>
+                        <div class="checkbox" id="rememberCheckbox" onclick="toggleRemember()"></div>
+                        <label class="checkbox-label" for="rememberCheckbox">记住密码</label>
                     </div>
-                    <a href="#" class="forgot-password">忘记密码？</a>
+                    <a href="#" class="forgot-link" onclick="handleForgotPassword(event)">忘记密码？</a>
                 </div>
 
                 <!-- 登录按钮 -->
                 <button type="submit" class="login-button" id="loginButton">
-                    <span class="button-text">登录</span>
-                    <div class="loading"></div>
+                    <span id="buttonText">登录</span>
                 </button>
-
-                <!-- 分割线 -->
-                <div class="divider">
-                    <span>或使用其他方式登录</span>
-                </div>
-
-                <!-- 第三方登录 -->
-                <div class="social-login">
-                    <button type="button" class="social-button wechat" id="wechatLogin">
-                        <i class="fab fa-weixin"></i>
-                        <span>微信</span>
-                    </button>
-                    <button type="button" class="social-button qq" id="qqLogin">
-                        <i class="fab fa-qq"></i>
-                        <span>QQ</span>
-                    </button>
-                </div>
             </form>
 
-            <!-- 注册链接 -->
-            <div class="register-link">
-                还没有账号？<a href="#" id="registerLink">立即注册</a>
+            <!-- 分隔线 -->
+            <div class="divider">
+                <div class="divider-line"></div>
+                <div class="divider-text">或</div>
+                <div class="divider-line"></div>
+            </div>
+
+            <!-- 第三方登录 -->
+            <div class="social-login">
+                <button class="social-button wechat" onclick="socialLogin('wechat')">
+                    <i class="fab fa-weixin"></i>
+                    <span>微信登录</span>
+                </button>
+                <button class="social-button qq" onclick="socialLogin('qq')">
+                    <i class="fab fa-qq"></i>
+                    <span>QQ登录</span>
+                </button>
             </div>
         </div>
 
-        <!-- 版本信息 -->
-        <div class="version-info">
-            版本 v1.0.0 | © 2024 供应链实训课程系统
+        <!-- 注册链接 -->
+        <div class="register-link">
+            还没有账号？<a href="#" onclick="handleRegister(event)">立即注册</a>
         </div>
     </div>
 
+    <!-- 成功提示 -->
+    <div class="success-toast" id="successToast">
+        登录成功！正在跳转...
+    </div>
+
     <script>
-        // 登录页面逻辑
+        // 全局变量
+        let selectedRole = 'student';
+        let rememberPassword = false;
+
+        // 页面加载完成后初始化
         document.addEventListener('DOMContentLoaded', function() {
             initLoginPage();
         });
 
         function initLoginPage() {
-            // 绑定事件监听器
-            bindLoginEventListeners();
+            // 加载保存的用户信息
+            loadSavedCredentials();
             
-            // 检查是否有保存的登录信息
-            checkSavedCredentials();
+            // 绑定输入事件
+            bindInputEvents();
             
-            // 初始化表单验证
-            initFormValidation();
-        }
-
-        function bindLoginEventListeners() {
-            // 登录表单提交
-            const loginForm = document.getElementById('loginForm');
-            loginForm.addEventListener('submit', handleLogin);
-
-            // 密码显示/隐藏切换
-            const passwordToggle = document.getElementById('passwordToggle');
-            const passwordInput = document.getElementById('password');
-            
-            passwordToggle.addEventListener('click', function() {
-                const type = passwordInput.type === 'password' ? 'text' : 'password';
-                passwordInput.type = type;
-                
-                const icon = this.querySelector('i');
-                icon.className = type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
-            });
-
-            // 角色切换
-            const roleRadios = document.querySelectorAll('input[name="role"]');
-            roleRadios.forEach(radio => {
-                radio.addEventListener('change', function() {
-                    updateLoginPlaceholder(this.value);
-                });
-            });
-
-            // 忘记密码
-            const forgotPassword = document.querySelector('.forgot-password');
-            forgotPassword.addEventListener('click', function(e) {
-                e.preventDefault();
-                handleForgotPassword();
-            });
-
-            // 第三方登录
-            document.getElementById('wechatLogin').addEventListener('click', function() {
-                handleThirdPartyLogin('wechat');
-            });
-
-            document.getElementById('qqLogin').addEventListener('click', function() {
-                handleThirdPartyLogin('qq');
-            });
-
-            // 注册链接
-            document.getElementById('registerLink').addEventListener('click', function(e) {
-                e.preventDefault();
-                handleRegister();
-            });
-
-            // 输入框焦点效果
-            const inputs = document.querySelectorAll('.form-input');
-            inputs.forEach(input => {
-                input.addEventListener('focus', function() {
-                    this.parentElement.classList.add('focused');
-                });
-                
-                input.addEventListener('blur', function() {
-                    this.parentElement.classList.remove('focused');
-                });
-            });
-        }
-
-        function checkSavedCredentials() {
-            // 检查是否有保存的登录信息
-            const savedUsername = localStorage.getItem('savedUsername');
-            const savedRole = localStorage.getItem('savedRole');
-            const rememberMe = localStorage.getItem('rememberMe') === 'true';
-            
-            if (savedUsername && rememberMe) {
-                document.getElementById('username').value = savedUsername;
-                document.getElementById('remember').checked = true;
-                
-                if (savedRole) {
-                    document.querySelector(`input[name="role"][value="${savedRole}"]`).checked = true;
+            // 添加键盘事件监听
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    handleLogin(e);
                 }
+            });
+        }
+
+        function bindInputEvents() {
+            const usernameInput = document.getElementById('username');
+            const passwordInput = document.getElementById('password');
+
+            // 输入时清除错误状态
+            usernameInput.addEventListener('input', function() {
+                this.classList.remove('error');
+                hideError();
+            });
+
+            passwordInput.addEventListener('input', function() {
+                this.classList.remove('error');
+                hideError();
+            });
+        }
+
+        function selectRole(role, element) {
+            selectedRole = role;
+            
+            // 更新UI状态
+            document.querySelectorAll('.role-option').forEach(option => {
+                option.classList.remove('active');
+            });
+            element.classList.add('active');
+
+            // 更新表单占位符
+            updateFormPlaceholders();
+            
+            // 震动反馈（如果支持）
+            if (navigator.vibrate) {
+                navigator.vibrate(50);
             }
         }
 
-        function initFormValidation() {
-            // 实时表单验证
+        function updateFormPlaceholders() {
             const usernameInput = document.getElementById('username');
             const passwordInput = document.getElementById('password');
             
-            usernameInput.addEventListener('input', function() {
-                validateUsername(this.value);
-            });
+            if (selectedRole === 'student') {
+                usernameInput.placeholder = '请输入学号';
+            } else {
+                usernameInput.placeholder = '请输入工号';
+            }
+        }
+
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.getElementById('passwordToggleIcon');
             
-            passwordInput.addEventListener('input', function() {
-                validatePassword(this.value);
-            });
-        }
-
-        function validateUsername(username) {
-            if (username.length < 3) {
-                showError('用户名至少需要3个字符');
-                return false;
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
             }
-            hideError();
-            return true;
         }
 
-        function validatePassword(password) {
-            if (password.length < 6) {
-                showError('密码至少需要6个字符');
-                return false;
+        function toggleRemember() {
+            const checkbox = document.getElementById('rememberCheckbox');
+            rememberPassword = !rememberPassword;
+            
+            if (rememberPassword) {
+                checkbox.classList.add('checked');
+            } else {
+                checkbox.classList.remove('checked');
             }
-            hideError();
-            return true;
         }
 
-        function handleLogin(e) {
-            e.preventDefault();
+        async function handleLogin(event) {
+            event.preventDefault();
             
             const username = document.getElementById('username').value.trim();
             const password = document.getElementById('password').value;
-            const role = document.querySelector('input[name="role"]:checked').value;
-            const rememberMe = document.getElementById('remember').checked;
-            
+            const loginButton = document.getElementById('loginButton');
+            const buttonText = document.getElementById('buttonText');
+
             // 表单验证
-            if (!validateUsername(username) || !validatePassword(password)) {
+            if (!validateForm(username, password)) {
                 return;
             }
-            
+
             // 显示加载状态
-            showLoading(true);
-            
-            // 模拟登录请求
-            setTimeout(() => {
-                // 这里应该调用实际的登录API
-                performLogin(username, password, role, rememberMe);
-            }, 1500);
-        }
+            loginButton.classList.add('loading');
+            buttonText.textContent = '登录中...';
 
-        function performLogin(username, password, role, rememberMe) {
-            // 模拟登录验证
-            const mockUsers = {
-                teacher: {
-                    username: 'teacher',
-                    password: '123456'
-                },
-                student: {
-                    username: 'student',
-                    password: '123456'
-                }
-            };
-            
-            const user = mockUsers[role];
-            
-            if (user && user.username === username && user.password === password) {
-                // 登录成功
-                handleLoginSuccess(username, role, rememberMe);
-            } else {
-                // 登录失败
-                handleLoginError();
-            }
-        }
-
-        function handleLoginSuccess(username, role, rememberMe) {
-            // 保存登录信息
-            if (rememberMe) {
-                localStorage.setItem('savedUsername', username);
-                localStorage.setItem('savedRole', role);
-                localStorage.setItem('rememberMe', 'true');
-            } else {
-                localStorage.removeItem('savedUsername');
-                localStorage.removeItem('savedRole');
-                localStorage.setItem('rememberMe', 'false');
-            }
-            
-            // 保存登录状态
-            sessionStorage.setItem('isLoggedIn', 'true');
-            sessionStorage.setItem('username', username);
-            sessionStorage.setItem('role', role);
-            
-            showLoading(false);
-            
-            // 显示成功提示
-            showToast('登录成功！', 'success');
-            
-            // 根据角色跳转到对应页面
-            setTimeout(() => {
-                if (role === 'teacher') {
-                    window.location.href = 'mobile-teacher-dashboard.html';
+            try {
+                // 模拟登录请求
+                await simulateLogin(username, password, selectedRole);
+                
+                // 保存登录信息
+                if (rememberPassword) {
+                    saveCredentials(username, password, selectedRole);
                 } else {
-                    window.location.href = 'mobile-student-dashboard.html';
+                    clearSavedCredentials();
                 }
-            }, 1000);
-        }
 
-        function handleLoginError() {
-            showLoading(false);
-            showError('用户名或密码错误，请重新输入');
-            
-            // 震动效果（如果支持）
-            if (navigator.vibrate) {
-                navigator.vibrate(200);
-            }
-        }
+                // 显示成功提示
+                showSuccessToast();
+                
+                // 跳转到对应页面
+                setTimeout(() => {
+                    redirectToDashboard();
+                }, 1500);
 
-        function showLoading(show) {
-            const loginButton = document.getElementById('loginButton');
-            if (show) {
-                loginButton.classList.add('loading');
-                loginButton.disabled = true;
-            } else {
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                // 恢复按钮状态
                 loginButton.classList.remove('loading');
-                loginButton.disabled = false;
+                buttonText.textContent = '登录';
             }
+        }
+
+        function validateForm(username, password) {
+            const usernameInput = document.getElementById('username');
+            const passwordInput = document.getElementById('password');
+
+            let isValid = true;
+
+            // 验证用户名
+            if (!username) {
+                usernameInput.classList.add('error');
+                showError('请输入用户名');
+                isValid = false;
+            }
+
+            // 验证密码
+            if (!password) {
+                passwordInput.classList.add('error');
+                if (isValid) {
+                    showError('请输入密码');
+                }
+                isValid = false;
+            }
+
+            // 验证密码长度
+            if (password && password.length < 6) {
+                passwordInput.classList.add('error');
+                if (isValid) {
+                    showError('密码长度不能少于6位');
+                }
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        async function simulateLogin(username, password, role) {
+            // 模拟网络延迟
+            await new Promise(resolve => setTimeout(resolve, 1500));
+
+            // 模拟登录验证逻辑
+            const validCredentials = {
+                student: { username: 'student', password: '123456' },
+                teacher: { username: 'teacher', password: '123456' }
+            };
+
+            const expected = validCredentials[role];
+            if (!expected || username !== expected.username || password !== expected.password) {
+                throw new Error('用户名或密码错误');
+            }
+
+            return true;
+        }
+
+        function saveCredentials(username, password, role) {
+            const credentials = {
+                username: username,
+                password: btoa(password), // 简单编码存储
+                role: role,
+                timestamp: Date.now()
+            };
+            localStorage.setItem('loginCredentials', JSON.stringify(credentials));
+        }
+
+        function loadSavedCredentials() {
+            const saved = localStorage.getItem('loginCredentials');
+            if (saved) {
+                try {
+                    const credentials = JSON.parse(saved);
+                    const usernameInput = document.getElementById('username');
+                    const passwordInput = document.getElementById('password');
+                    
+                    // 检查是否过期（7天）
+                    const isExpired = Date.now() - credentials.timestamp > 7 * 24 * 60 * 60 * 1000;
+                    
+                    if (!isExpired) {
+                        usernameInput.value = credentials.username;
+                        passwordInput.value = atob(credentials.password);
+                        
+                        // 设置角色
+                        const roleOptions = document.querySelectorAll('.role-option');
+                        roleOptions.forEach(option => {
+                            option.classList.remove('active');
+                            if (option.textContent.includes(credentials.role === 'student' ? '学生' : '教师')) {
+                                option.classList.add('active');
+                            }
+                        });
+                        selectedRole = credentials.role;
+                        
+                        // 自动勾选记住密码
+                        document.getElementById('rememberCheckbox').classList.add('checked');
+                        rememberPassword = true;
+                    } else {
+                        clearSavedCredentials();
+                    }
+                } catch (e) {
+                    console.error('加载保存的凭据失败:', e);
+                    clearSavedCredentials();
+                }
+            }
+        }
+
+        function clearSavedCredentials() {
+            localStorage.removeItem('loginCredentials');
         }
 
         function showError(message) {
-            const errorMessage = document.getElementById('errorMessage');
-            errorMessage.textContent = message;
-            errorMessage.classList.add('show');
+            const errorElement = document.getElementById('errorMessage');
+            errorElement.textContent = message;
+            errorElement.classList.add('show');
+            
+            // 震动反馈
+            if (navigator.vibrate) {
+                navigator.vibrate([100, 50, 100]);
+            }
         }
 
         function hideError() {
-            const errorMessage = document.getElementById('errorMessage');
-            errorMessage.classList.remove('show');
+            const errorElement = document.getElementById('errorMessage');
+            errorElement.classList.remove('show');
         }
 
-        function updateLoginPlaceholder(role) {
-            const usernameInput = document.getElementById('username');
-            if (role === 'teacher') {
-                usernameInput.placeholder = '请输入教师工号';
-            } else {
-                usernameInput.placeholder = '请输入学号';
+        function showSuccessToast() {
+            const toast = document.getElementById('successToast');
+            toast.classList.add('show');
+        }
+
+        function redirectToDashboard() {
+            const dashboardUrl = selectedRole === 'student' 
+                ? 'mobile-student-dashboard.html' 
+                : 'mobile-teacher-dashboard.html';
+            
+            window.location.href = dashboardUrl;
+        }
+
+        function socialLogin(platform) {
+            // 震动反馈
+            if (navigator.vibrate) {
+                navigator.vibrate(50);
+            }
+            
+            // 显示提示
+            if (platform === 'wechat') {
+                showError('微信登录功能开发中...');
+            } else if (platform === 'qq') {
+                showError('QQ登录功能开发中...');
             }
         }
 
-        function handleForgotPassword() {
-            showToast('密码重置功能开发中...', 'info');
+        function handleForgotPassword(event) {
+            event.preventDefault();
+            showError('忘记密码功能开发中...');
         }
 
-        function handleThirdPartyLogin(provider) {
-            showToast(`${provider === 'wechat' ? '微信' : 'QQ'}登录功能开发中...`, 'info');
+        function handleRegister(event) {
+            event.preventDefault();
+            showError('注册功能开发中...');
         }
 
-        function handleRegister() {
-            showToast('注册功能开发中...', 'info');
-        }
-
-        function showToast(message, type = 'info', duration = 3000) {
-            const toast = document.createElement('div');
-            toast.className = `toast ${type}`;
-            toast.innerHTML = `<span>${message}</span>`;
-            toast.style.cssText = `
-                position: fixed;
-                top: 20px;
-                left: 50%;
-                transform: translateX(-50%);
-                background: var(--${type});
-                color: white;
-                padding: 12px 20px;
-                border-radius: 8px;
-                z-index: 9999;
-                opacity: 0;
-                transition: opacity 0.3s ease;
-            `;
-            
-            document.body.appendChild(toast);
-            
-            setTimeout(() => {
-                toast.style.opacity = '1';
-            }, 100);
-            
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                setTimeout(() => {
-                    document.body.removeChild(toast);
-                }, 300);
-            }, duration);
-        }
-
-        // 键盘事件处理
-        document.addEventListener('keydown', function(e) {
-            // Enter键提交表单
-            if (e.key === 'Enter' && !e.shiftKey) {
-                const activeElement = document.activeElement;
-                if (activeElement.tagName === 'INPUT') {
-                    document.getElementById('loginForm').dispatchEvent(new Event('submit'));
-                }
-            }
+        // 防止页面缩放
+        document.addEventListener('gesturestart', function(e) {
+            e.preventDefault();
         });
 
-        // 防止双击缩放
-        let lastTouchEnd = 0;
-        document.addEventListener('touchend', function(e) {
-            const now = Date.now();
-            if (now - lastTouchEnd <= 300) {
-                e.preventDefault();
-            }
-            lastTouchEnd = now;
-        }, false);
+        // 监听网络状态
+        window.addEventListener('online', function() {
+            console.log('网络已连接');
+        });
 
-        // 页面可见性变化处理
-        document.addEventListener('visibilitychange', function() {
-            if (!document.hidden) {
-                // 页面重新可见时，检查登录状态
-                const isLoggedIn = sessionStorage.getItem('isLoggedIn');
-                if (isLoggedIn === 'true') {
-                    // 如果已经登录，跳转到对应页面
-                    const role = sessionStorage.getItem('role');
-                    if (role === 'teacher') {
-                        window.location.href = 'mobile-teacher-dashboard.html';
-                    } else {
-                        window.location.href = 'mobile-student-dashboard.html';
-                    }
-                }
-            }
+        window.addEventListener('offline', function() {
+            showError('网络连接已断开');
         });
     </script>
 </body>
