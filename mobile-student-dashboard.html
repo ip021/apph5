@@ -6,985 +6,1597 @@
     <title>学生工作台 - 供应链实训课程系统</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        /* 引入通用组件库样式 */
-        @import url('./mobile-components.css');
+        /* ========== CSS变量定义 ========== */
+        :root {
+            /* 主色调 - 学生端使用蓝色系 */
+            --primary: #3B82F6;
+            --primary-dark: #2563EB;
+            --primary-light: #60A5FA;
+            --secondary: #10B981;
+            --accent: #F59E0B;
+            
+            /* 功能色彩 */
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --info: #6366F1;
+            
+            /* 中性色彩 */
+            --white: #FFFFFF;
+            --gray-50: #F9FAFB;
+            --gray-100: #F3F4F6;
+            --gray-200: #E5E7EB;
+            --gray-300: #D1D5DB;
+            --gray-400: #9CA3AF;
+            --gray-500: #6B7280;
+            --gray-600: #4B5563;
+            --gray-700: #374151;
+            --gray-800: #1F2937;
+            --gray-900: #111827;
+            
+            /* 间距系统 */
+            --spacing-xs: 4px;
+            --spacing-sm: 8px;
+            --spacing: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+            --spacing-2xl: 48px;
+            
+            /* 圆角系统 */
+            --radius-sm: 4px;
+            --radius: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+            --radius-2xl: 24px;
+            --radius-full: 9999px;
+            
+            /* 阴影系统 */
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            
+            /* 过渡动画 */
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-fast: all 0.15s ease-out;
+        }
 
-        /* ========== 学生端特定样式 ========== */
-        .student-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        /* ========== 基础重置 ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+            -webkit-text-size-adjust: 100%;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            line-height: 1.5;
+            color: var(--gray-900);
+            background: var(--gray-50);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ========== 顶部导航栏 ========== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
             color: var(--white);
-            padding: var(--spacing-lg) var(--spacing);
-            margin-bottom: var(--spacing);
+            z-index: 1000;
+            box-shadow: var(--shadow-md);
+        }
+
+        .navbar-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--spacing) var(--spacing);
+            height: 56px;
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing);
+        }
+
+        .menu-toggle {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius);
+            color: var(--white);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .menu-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .navbar-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .navbar-action {
+            width: 36px;
+            height: 36px;
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-full);
+            color: var(--white);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .navbar-action:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            width: 8px;
+            height: 8px;
+            background: var(--danger);
+            border-radius: var(--radius-full);
+            border: 2px solid var(--white);
+        }
+
+        /* ========== 侧边栏 ========== */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -280px;
+            width: 280px;
+            height: 100vh;
+            background: var(--white);
+            box-shadow: var(--shadow-xl);
+            z-index: 1001;
+            transition: var(--transition);
+            overflow-y: auto;
+        }
+
+        .sidebar.open {
+            left: 0;
+        }
+
+        .sidebar-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+            padding: var(--spacing-xl) var(--spacing);
+            position: relative;
+        }
+
+        .sidebar-close {
+            position: absolute;
+            top: var(--spacing);
+            right: var(--spacing);
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-full);
+            color: var(--white);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .sidebar-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing);
+            margin-top: var(--spacing-lg);
+        }
+
+        .sidebar-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-full);
+            object-fit: cover;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .sidebar-user-info {
+            flex: 1;
+        }
+
+        .sidebar-user-name {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .sidebar-user-role {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+
+        .sidebar-nav {
+            padding: var(--spacing);
+        }
+
+        .sidebar-nav-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing);
+            padding: var(--spacing) var(--spacing-sm);
+            border-radius: var(--radius);
+            color: var(--gray-700);
+            text-decoration: none;
+            transition: var(--transition);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .sidebar-nav-item:hover {
+            background: var(--gray-100);
+            color: var(--primary);
+        }
+
+        .sidebar-nav-item.active {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--primary);
+        }
+
+        .sidebar-nav-icon {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* ========== 遮罩层 ========== */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* ========== 主内容区域 ========== */
+        .main-content {
+            margin-top: 56px;
+            min-height: calc(100vh - 56px - 70px);
+            padding-bottom: 70px;
+        }
+
+        /* ========== 学生信息头部 ========== */
+        .student-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+            padding: var(--spacing-xl) var(--spacing);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .student-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
         }
 
         .student-info {
             display: flex;
             align-items: center;
-            margin-bottom: var(--spacing-md);
+            gap: var(--spacing);
+            margin-bottom: var(--spacing-lg);
+            position: relative;
+            z-index: 1;
         }
 
         .student-avatar {
-            width: 60px;
-            height: 60px;
+            width: 64px;
+            height: 64px;
             border-radius: var(--radius-full);
-            border: 3px solid rgba(255, 255, 255, 0.3);
-            margin-right: var(--spacing);
-        }
-
-        .student-details h2 {
-            font-size: var(--text-xl);
-            font-weight: 600;
-            margin-bottom: var(--spacing-xs);
-        }
-
-        .student-details p {
-            font-size: var(--text-sm);
-            opacity: 0.9;
-        }
-
-        .learning-progress {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            border-radius: var(--radius);
-            padding: var(--spacing);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-        }
-
-        .progress-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: var(--spacing-sm);
-        }
-
-        .progress-title {
-            font-size: var(--text-sm);
-            font-weight: 500;
-        }
-
-        .progress-percentage {
-            font-size: var(--text-lg);
-            font-weight: 700;
-        }
-
-        .progress-bar-container {
-            background: rgba(255, 255, 255, 0.2);
-            height: 8px;
-            border-radius: var(--radius-full);
-            overflow: hidden;
-        }
-
-        .progress-bar-fill {
-            height: 100%;
-            background: var(--white);
-            border-radius: var(--radius-full);
-            transition: width 0.3s ease;
-        }
-
-        .course-cards {
-            padding: 0 var(--spacing);
-            margin-bottom: var(--spacing);
-        }
-
-        .section-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: var(--spacing);
-        }
-
-        .section-title {
-            font-size: var(--text-lg);
-            font-weight: 600;
-            color: var(--dark);
-        }
-
-        .section-more {
-            color: var(--primary);
-            text-decoration: none;
-            font-size: var(--text-sm);
-        }
-
-        .course-card {
-            background: var(--bg-primary);
-            border-radius: var(--radius);
-            overflow: hidden;
-            box-shadow: var(--shadow);
-            margin-bottom: var(--spacing);
-            transition: var(--transition);
-        }
-
-        .course-card:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-md);
-        }
-
-        .course-image {
-            width: 100%;
-            height: 120px;
             object-fit: cover;
-            background: linear-gradient(45deg, var(--primary), var(--primary-light));
+            border: 3px solid rgba(255, 255, 255, 0.2);
         }
 
-        .course-body {
-            padding: var(--spacing);
-        }
-
-        .course-title {
-            font-size: var(--text);
-            font-weight: 600;
-            color: var(--dark);
-            margin-bottom: var(--spacing-xs);
-        }
-
-        .course-instructor {
-            font-size: var(--text-sm);
-            color: var(--gray);
-            margin-bottom: var(--spacing-sm);
-        }
-
-        .course-stats {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .course-progress {
-            display: flex;
-            align-items: center;
-            gap: var(--spacing-xs);
-        }
-
-        .course-progress-text {
-            font-size: var(--text-xs);
-            color: var(--gray);
-        }
-
-        .course-status {
-            padding: 4px 8px;
-            border-radius: var(--radius-full);
-            font-size: var(--text-xs);
-            font-weight: 500;
-        }
-
-        .status-ongoing {
-            background: var(--success-light);
-            color: var(--success);
-        }
-
-        .status-pending {
-            background: var(--warning-light);
-            color: var(--warning);
-        }
-
-        .status-completed {
-            background: var(--info-light);
-            color: var(--info);
-        }
-
-        .task-section {
-            padding: 0 var(--spacing);
-            margin-bottom: var(--spacing);
-        }
-
-        .task-item {
-            background: var(--bg-primary);
-            border-radius: var(--radius);
-            padding: var(--spacing);
-            margin-bottom: var(--spacing-sm);
-            box-shadow: var(--shadow-sm);
-            border-left: 4px solid var(--primary);
-            transition: var(--transition);
-        }
-
-        .task-item:hover {
-            box-shadow: var(--shadow);
-        }
-
-        .task-item.urgent {
-            border-left-color: var(--danger);
-        }
-
-        .task-item.due-soon {
-            border-left-color: var(--warning);
-        }
-
-        .task-header {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            margin-bottom: var(--spacing-xs);
-        }
-
-        .task-title {
-            font-size: var(--text);
-            font-weight: 500;
-            color: var(--dark);
+        .student-details {
             flex: 1;
         }
 
-        .task-type {
-            padding: 2px 8px;
-            border-radius: var(--radius-full);
-            font-size: var(--text-xs);
-            font-weight: 500;
-        }
-
-        .type-homework {
-            background: var(--primary-light);
-            color: var(--white);
-        }
-
-        .type-exam {
-            background: var(--danger-light);
-            color: var(--white);
-        }
-
-        .type-quiz {
-            background: var(--warning-light);
-            color: var(--white);
-        }
-
-        .task-desc {
-            font-size: var(--text-sm);
-            color: var(--gray);
-            margin-bottom: var(--spacing-sm);
-        }
-
-        .task-meta {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: var(--text-xs);
-            color: var(--gray-light);
-        }
-
-        .task-deadline {
-            display: flex;
-            align-items: center;
-            gap: var(--spacing-xs);
-        }
-
-        .task-action {
-            padding: 4px 12px;
-            background: var(--primary);
-            color: var(--white);
-            border: none;
-            border-radius: var(--radius-full);
-            font-size: var(--text-xs);
-            cursor: pointer;
-            transition: var(--transition);
-        }
-
-        .task-action:hover {
-            background: var(--primary-dark);
-        }
-
-        .achievement-section {
-            padding: 0 var(--spacing);
-            margin-bottom: var(--spacing-lg);
-        }
-
-        .achievement-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: var(--spacing);
-        }
-
-        .achievement-item {
-            background: var(--bg-primary);
-            border-radius: var(--radius);
-            padding: var(--spacing);
-            text-align: center;
-            box-shadow: var(--shadow-sm);
-            transition: var(--transition);
-        }
-
-        .achievement-item:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow);
-        }
-
-        .achievement-icon {
-            width: 48px;
-            height: 48px;
-            margin: 0 auto var(--spacing-xs);
-            border-radius: var(--radius-full);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: var(--text-xl);
-            color: var(--white);
-        }
-
-        .achievement-icon.gold { background: linear-gradient(135deg, #FFD700, #FFA500); }
-        .achievement-icon.silver { background: linear-gradient(135deg, #C0C0C0, #808080); }
-        .achievement-icon.bronze { background: linear-gradient(135deg, #CD7F32, #8B4513); }
-        .achievement-icon.blue { background: linear-gradient(135deg, var(--primary), var(--primary-light)); }
-        .achievement-icon.green { background: linear-gradient(135deg, var(--success), var(--success-light)); }
-        .achievement-icon.purple { background: linear-gradient(135deg, var(--info), var(--info-light)); }
-
-        .achievement-name {
-            font-size: var(--text-xs);
-            font-weight: 500;
-            color: var(--dark);
+        .student-name {
+            font-size: 1.25rem;
+            font-weight: 700;
             margin-bottom: var(--spacing-xs);
         }
 
-        .achievement-desc {
-            font-size: var(--text-xs);
-            color: var(--gray);
+        .student-class {
+            font-size: 0.875rem;
+            opacity: 0.9;
         }
 
-        .study-stats {
-            padding: 0 var(--spacing);
+        .student-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--spacing);
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-item {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing) var(--spacing-sm);
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            opacity: 0.9;
+        }
+
+        /* ========== 学习进度 ========== */
+        .learning-progress {
+            margin: var(--spacing);
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow);
+            padding: var(--spacing);
+        }
+
+        .section-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--gray-900);
             margin-bottom: var(--spacing);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
         }
 
-        .stats-grid {
+        .section-title-icon {
+            color: var(--primary);
+        }
+
+        .progress-cards {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: var(--spacing);
         }
 
-        .stat-card {
-            background: var(--bg-primary);
-            border-radius: var(--radius);
+        .progress-card {
+            background: var(--gray-50);
+            border-radius: var(--radius-lg);
             padding: var(--spacing);
-            box-shadow: var(--shadow-sm);
-            text-align: center;
+            transition: var(--transition);
+            cursor: pointer;
         }
 
-        .stat-icon {
-            width: 40px;
-            height: 40px;
-            margin: 0 auto var(--spacing-xs);
-            border-radius: var(--radius);
+        .progress-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .progress-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .progress-card-title {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--gray-700);
+        }
+
+        .progress-card-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: var(--radius-full);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: var(--text-lg);
+            font-size: 0.75rem;
             color: var(--white);
         }
 
-        .stat-number {
-            font-size: var(--text-xl);
+        .icon-course { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .icon-assignment { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .icon-exam { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .icon-achievement { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+
+        .progress-card-value {
+            font-size: 1.5rem;
             font-weight: 700;
-            color: var(--dark);
+            color: var(--gray-900);
             margin-bottom: var(--spacing-xs);
         }
 
-        .stat-label {
-            font-size: var(--text-xs);
-            color: var(--gray);
+        .progress-card-desc {
+            font-size: 0.75rem;
+            color: var(--gray-500);
         }
 
-        /* 响应式调整 */
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--gray-200);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+            margin-top: var(--spacing-sm);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--primary-light) 100%);
+            border-radius: var(--radius-full);
+            transition: width 0.5s ease;
+        }
+
+        /* ========== 我的课程 ========== */
+        .courses-section {
+            margin: var(--spacing);
+        }
+
+        .courses-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--spacing);
+        }
+
+        .courses-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--gray-900);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .courses-more {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+
+        .courses-more:hover {
+            text-decoration: underline;
+        }
+
+        .courses-list {
+            display: flex;
+            gap: var(--spacing);
+            overflow-x: auto;
+            padding-bottom: var(--spacing-sm);
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .courses-list::-webkit-scrollbar {
+            display: none;
+        }
+
+        .course-card {
+            flex: 0 0 280px;
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .course-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .course-cover {
+            width: 100%;
+            height: 120px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .course-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .course-progress-fill {
+            height: 100%;
+            background: var(--success);
+            transition: width 0.5s ease;
+        }
+
+        .course-info {
+            padding: var(--spacing);
+        }
+
+        .course-name {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: var(--spacing-xs);
+            line-height: 1.4;
+        }
+
+        .course-teacher {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            margin-bottom: var(--spacing);
+        }
+
+        .course-stats {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--gray-600);
+        }
+
+        .course-stat-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+
+        /* ========== 待办任务 ========== */
+        .tasks-section {
+            margin: var(--spacing);
+        }
+
+        .tasks-list {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .task-item {
+            padding: var(--spacing);
+            border-bottom: 1px solid var(--gray-100);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .task-item:last-child {
+            border-bottom: none;
+        }
+
+        .task-item:hover {
+            background: var(--gray-50);
+        }
+
+        .task-content {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--spacing);
+        }
+
+        .task-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            color: var(--white);
+            flex-shrink: 0;
+        }
+
+        .task-icon.assignment { background: var(--warning); }
+        .task-icon.quiz { background: var(--danger); }
+        .task-icon.reading { background: var(--info); }
+        .task-icon.discussion { background: var(--success); }
+
+        .task-details {
+            flex: 1;
+        }
+
+        .task-title {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--gray-900);
+            margin-bottom: var(--spacing-xs);
+            line-height: 1.4;
+        }
+
+        .task-meta {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing);
+            font-size: 0.75rem;
+            color: var(--gray-500);
+        }
+
+        .task-meta-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+
+        .task-badge {
+            padding: 2px 6px;
+            border-radius: var(--radius-full);
+            font-size: 0.625rem;
+            font-weight: 500;
+            color: var(--white);
+        }
+
+        .badge-urgent { background: var(--danger); }
+        .badge-today { background: var(--warning); }
+        .badge-new { background: var(--info); }
+
+        /* ========== 学习成就 ========== */
+        .achievements-section {
+            margin: var(--spacing);
+        }
+
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--spacing);
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow);
+            padding: var(--spacing);
+        }
+
+        .achievement-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--spacing-xs);
+            padding: var(--spacing-sm);
+            border-radius: var(--radius);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .achievement-item:hover {
+            background: var(--gray-50);
+            transform: scale(1.05);
+        }
+
+        .achievement-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            color: var(--white);
+            position: relative;
+        }
+
+        .achievement-icon.gold { background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%); }
+        .achievement-icon.silver { background: linear-gradient(135deg, #C0C0C0 0%, #808080 100%); }
+        .achievement-icon.bronze { background: linear-gradient(135deg, #CD7F32 0%, #8B4513 100%); }
+        .achievement-icon.special { background: linear-gradient(135deg, #9333EA 0%, #6B21A8 100%); }
+
+        .achievement-icon.locked {
+            background: var(--gray-300);
+            opacity: 0.6;
+        }
+
+        .achievement-name {
+            font-size: 0.75rem;
+            text-align: center;
+            color: var(--gray-600);
+            font-weight: 500;
+        }
+
+        .achievement-count {
+            font-size: 0.625rem;
+            color: var(--gray-400);
+        }
+
+        /* ========== 底部导航栏 ========== */
+        .tabbar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--white);
+            border-top: 1px solid var(--gray-200);
+            z-index: 1000;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .tabbar-content {
+            display: flex;
+            align-items: center;
+            padding: var(--spacing-xs) 0;
+        }
+
+        .tabbar-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--spacing-xs);
+            padding: var(--spacing-xs);
+            text-decoration: none;
+            color: var(--gray-500);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .tabbar-item.active {
+            color: var(--primary);
+        }
+
+        .tabbar-item:hover {
+            color: var(--primary);
+        }
+
+        .tabbar-icon {
+            font-size: 1.25rem;
+            transition: var(--transition);
+        }
+
+        .tabbar-item.active .tabbar-icon {
+            transform: scale(1.1);
+        }
+
+        .tabbar-text {
+            font-size: 0.625rem;
+            font-weight: 500;
+        }
+
+        .tabbar-badge {
+            position: absolute;
+            top: 0;
+            right: 20%;
+            width: 8px;
+            height: 8px;
+            background: var(--danger);
+            border-radius: var(--radius-full);
+        }
+
+        /* ========== 浮动操作按钮 ========== */
+        .fab {
+            position: fixed;
+            bottom: 90px;
+            right: var(--spacing);
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+            border: none;
+            border-radius: var(--radius-full);
+            box-shadow: var(--shadow-lg);
+            cursor: pointer;
+            transition: var(--transition);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .fab:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .fab:active {
+            transform: scale(0.95);
+        }
+
+        /* ========== Toast提示 ========== */
+        .toast {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: var(--gray-800);
+            color: var(--white);
+            padding: var(--spacing) var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            font-size: 0.875rem;
+            max-width: calc(100vw - 32px);
+        }
+
+        .toast.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.success { background: var(--success); }
+        .toast.warning { background: var(--warning); }
+        .toast.error { background: var(--danger); }
+        .toast.info { background: var(--info); }
+
+        /* ========== 响应式设计 ========== */
         @media (max-width: 480px) {
-            .achievement-grid {
+            .progress-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .student-stats {
                 grid-template-columns: repeat(2, 1fr);
             }
             
-            .stats-grid {
-                grid-template-columns: 1fr;
+            .stat-item:last-child {
+                grid-column: 1 / -1;
+            }
+            
+            .achievements-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        /* ========== 安全区域适配 ========== */
+        @supports (padding: max(0px)) {
+            .main-content {
+                padding-bottom: max(70px, env(safe-area-inset-bottom));
+            }
+            
+            .tabbar {
+                padding-bottom: env(safe-area-inset-bottom);
+            }
+        }
+
+        /* ========== 深色模式支持 ========== */
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: var(--gray-900);
+                color: var(--gray-100);
+            }
+            
+            .learning-progress,
+            .courses-list,
+            .tasks-list,
+            .achievements-grid {
+                background: var(--gray-800);
+            }
+            
+            .progress-card,
+            .task-item:hover,
+            .achievement-item:hover {
+                background: var(--gray-700);
+            }
+            
+            .tabbar {
+                background: var(--gray-800);
+                border-top-color: var(--gray-700);
             }
         }
     </style>
 </head>
 <body>
-    <div class="mobile-container">
-        <!-- 导航栏 -->
-        <nav class="navbar">
-            <div class="navbar-content">
-                <div class="navbar-left">
-                    <button class="navbar-action">
-                        <i class="fas fa-bars"></i>
-                    </button>
-                </div>
+    <!-- 顶部导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="navbar-left">
+                <button class="menu-toggle" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
                 <h1 class="navbar-title">学生工作台</h1>
-                <div class="navbar-right">
-                    <button class="navbar-action">
-                        <i class="fas fa-bell"></i>
-                        <span class="navbar-badge">3</span>
-                    </button>
-                    <button class="navbar-action">
-                        <i class="fas fa-search"></i>
-                    </button>
+            </div>
+            <div class="navbar-right">
+                <button class="navbar-action" onclick="showNotifications()">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge"></span>
+                </button>
+                <button class="navbar-action" onclick="showUserMenu()">
+                    <i class="fas fa-user-circle"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 侧边栏 -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <button class="sidebar-close" onclick="toggleSidebar()">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="sidebar-user">
+                <img src="https://via.placeholder.com/48" alt="学生头像" class="sidebar-avatar">
+                <div class="sidebar-user-info">
+                    <div class="sidebar-user-name">李同学</div>
+                    <div class="sidebar-user-role">供应链管理专业</div>
                 </div>
             </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#" class="sidebar-nav-item active">
+                <i class="fas fa-home sidebar-nav-icon"></i>
+                <span>工作台</span>
+            </a>
+            <a href="#" class="sidebar-nav-item">
+                <i class="fas fa-book sidebar-nav-icon"></i>
+                <span>我的课程</span>
+            </a>
+            <a href="#" class="sidebar-nav-item">
+                <i class="fas fa-tasks sidebar-nav-icon"></i>
+                <span>作业任务</span>
+            </a>
+            <a href="#" class="sidebar-nav-item">
+                <i class="fas fa-clipboard-list sidebar-nav-icon"></i>
+                <span>考试测验</span>
+            </a>
+            <a href="#" class="sidebar-nav-item">
+                <i class="fas fa-chart-line sidebar-nav-icon"></i>
+                <span>学习进度</span>
+            </a>
+            <a href="#" class="sidebar-nav-item">
+                <i class="fas fa-trophy sidebar-nav-icon"></i>
+                <span>我的成就</span>
+            </a>
+            <a href="#" class="sidebar-nav-item">
+                <i class="fas fa-comments sidebar-nav-icon"></i>
+                <span>讨论区</span>
+            </a>
+            <a href="#" class="sidebar-nav-item">
+                <i class="fas fa-cog sidebar-nav-icon"></i>
+                <span>设置</span>
+            </a>
         </nav>
+    </aside>
 
-        <!-- 主要内容 -->
-        <main style="padding-top: 56px;">
-            <!-- 学生信息头部 -->
-            <section class="student-header">
-                <div class="student-info">
-                    <img src="https://via.placeholder.com/60" alt="学生头像" class="student-avatar">
-                    <div class="student-details">
-                        <h2>李明</h2>
-                        <p>供应链管理专业 · 2021级</p>
-                    </div>
+    <!-- 遮罩层 -->
+    <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+    <!-- 主内容区域 -->
+    <main class="main-content">
+        <!-- 学生信息头部 -->
+        <section class="student-header">
+            <div class="student-info">
+                <img src="https://via.placeholder.com/64" alt="学生头像" class="student-avatar">
+                <div class="student-details">
+                    <h2 class="student-name">李同学</h2>
+                    <p class="student-class">供应链管理 · 2023级 · 3班</p>
                 </div>
-                <div class="learning-progress">
-                    <div class="progress-header">
-                        <span class="progress-title">本周学习进度</span>
-                        <span class="progress-percentage">75%</span>
-                    </div>
-                    <div class="progress-bar-container">
-                        <div class="progress-bar-fill" style="width: 75%"></div>
-                    </div>
+            </div>
+            <div class="student-stats">
+                <div class="stat-item">
+                    <div class="stat-value">5</div>
+                    <div class="stat-label">在学课程</div>
                 </div>
-            </section>
-
-            <!-- 我的课程 -->
-            <section class="course-cards">
-                <div class="section-header">
-                    <h3 class="section-title">我的课程</h3>
-                    <a href="#" class="section-more">查看全部</a>
+                <div class="stat-item">
+                    <div class="stat-value">89</div>
+                    <div class="stat-label">平均成绩</div>
                 </div>
-
-                <div class="course-card">
-                    <img src="https://via.placeholder.com/400x120" alt="课程封面" class="course-image">
-                    <div class="course-body">
-                        <h4 class="course-title">供应链管理基础</h4>
-                        <p class="course-instructor">张老师</p>
-                        <div class="course-stats">
-                            <div class="course-progress">
-                                <div class="progress" style="width: 80px; height: 6px;">
-                                    <div class="progress-bar" style="width: 80%"></div>
-                                </div>
-                                <span class="course-progress-text">80%</span>
-                            </div>
-                            <span class="course-status status-ongoing">进行中</span>
-                        </div>
-                    </div>
+                <div class="stat-item">
+                    <div class="stat-value">156</div>
+                    <div class="stat-label">学习时长</div>
                 </div>
+            </div>
+        </section>
 
-                <div class="course-card">
-                    <img src="https://via.placeholder.com/400x120" alt="课程封面" class="course-image">
-                    <div class="course-body">
-                        <h4 class="course-title">物流与仓储管理</h4>
-                        <p class="course-instructor">王老师</p>
-                        <div class="course-stats">
-                            <div class="course-progress">
-                                <div class="progress" style="width: 80px; height: 6px;">
-                                    <div class="progress-bar" style="width: 45%"></div>
-                                </div>
-                                <span class="course-progress-text">45%</span>
-                            </div>
-                            <span class="course-status status-ongoing">进行中</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="course-card">
-                    <img src="https://via.placeholder.com/400x120" alt="课程封面" class="course-image">
-                    <div class="course-body">
-                        <h4 class="course-title">采购与供应商管理</h4>
-                        <p class="course-instructor">刘老师</p>
-                        <div class="course-stats">
-                            <div class="course-progress">
-                                <div class="progress" style="width: 80px; height: 6px;">
-                                    <div class="progress-bar" style="width: 100%"></div>
-                                </div>
-                                <span class="course-progress-text">100%</span>
-                            </div>
-                            <span class="course-status status-completed">已完成</span>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 待办任务 -->
-            <section class="task-section">
-                <div class="section-header">
-                    <h3 class="section-title">待办任务</h3>
-                    <a href="#" class="section-more">查看全部</a>
-                </div>
-
-                <div class="task-item urgent">
-                    <div class="task-header">
-                        <div class="task-title">《供应链管理基础》第5章作业</div>
-                        <span class="task-type type-homework">作业</span>
-                    </div>
-                    <div class="task-desc">完成课后习题1-10题，重点掌握库存管理模型</div>
-                    <div class="task-meta">
-                        <div class="task-deadline">
-                            <i class="fas fa-clock"></i>
-                            <span>今天 23:59 截止</span>
-                        </div>
-                        <button class="task-action">开始作答</button>
-                    </div>
-                </div>
-
-                <div class="task-item due-soon">
-                    <div class="task-header">
-                        <div class="task-title">《物流与仓储管理》期中考试</div>
-                        <span class="task-type type-exam">考试</span>
-                    </div>
-                    <div class="task-desc">涵盖第1-4章内容，考试时长90分钟</div>
-                    <div class="task-meta">
-                        <div class="task-deadline">
-                            <i class="fas fa-clock"></i>
-                            <span>明天 14:00 开始</span>
-                        </div>
-                        <button class="task-action">查看详情</button>
-                    </div>
-                </div>
-
-                <div class="task-item">
-                    <div class="task-header">
-                        <div class="task-title">供应链案例分析讨论</div>
-                        <span class="task-type type-quiz">讨论</span>
-                    </div>
-                    <div class="task-desc">参与小组讨论，提交案例分析报告</div>
-                    <div class="task-meta">
-                        <div class="task-deadline">
-                            <i class="fas fa-clock"></i>
-                            <span>3天后截止</span>
-                        </div>
-                        <button class="task-action">参与讨论</button>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 学习统计 -->
-            <section class="study-stats">
-                <div class="section-header">
-                    <h3 class="section-title">学习统计</h3>
-                </div>
-
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <div class="stat-icon blue">
-                            <i class="fas fa-clock"></i>
-                        </div>
-                        <div class="stat-number">126</div>
-                        <div class="stat-label">学习时长(小时)</div>
-                    </div>
-
-                    <div class="stat-card">
-                        <div class="stat-icon green">
-                            <i class="fas fa-tasks"></i>
-                        </div>
-                        <div class="stat-number">42</div>
-                        <div class="stat-label">已完成作业</div>
-                    </div>
-
-                    <div class="stat-card">
-                        <div class="stat-icon orange">
-                            <i class="fas fa-chart-line"></i>
-                        </div>
-                        <div class="stat-number">88.5</div>
-                        <div class="stat-label">平均分数</div>
-                    </div>
-
-                    <div class="stat-card">
-                        <div class="stat-icon purple">
-                            <i class="fas fa-fire"></i>
-                        </div>
-                        <div class="stat-number">15</div>
-                        <div class="stat-label">连续学习天数</div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 成就徽章 -->
-            <section class="achievement-section">
-                <div class="section-header">
-                    <h3 class="section-title">我的成就</h3>
-                    <a href="#" class="section-more">查看全部</a>
-                </div>
-
-                <div class="achievement-grid">
-                    <div class="achievement-item">
-                        <div class="achievement-icon gold">
-                            <i class="fas fa-trophy"></i>
-                        </div>
-                        <div class="achievement-name">学习之星</div>
-                        <div class="achievement-desc">连续学习30天</div>
-                    </div>
-
-                    <div class="achievement-item">
-                        <div class="achievement-icon silver">
-                            <i class="fas fa-medal"></i>
-                        </div>
-                        <div class="achievement-name">作业达人</div>
-                        <div class="achievement-desc">完成50份作业</div>
-                    </div>
-
-                    <div class="achievement-item">
-                        <div class="achievement-icon bronze">
-                            <i class="fas fa-star"></i>
-                        </div>
-                        <div class="achievement-name">优秀学员</div>
-                        <div class="achievement-desc">平均分90+</div>
-                    </div>
-
-                    <div class="achievement-item">
-                        <div class="achievement-icon blue">
+        <!-- 学习进度 -->
+        <section class="learning-progress">
+            <h3 class="section-title">
+                <i class="fas fa-chart-line section-title-icon"></i>
+                学习进度
+            </h3>
+            <div class="progress-cards">
+                <div class="progress-card" onclick="viewProgress('course')">
+                    <div class="progress-card-header">
+                        <span class="progress-card-title">课程进度</span>
+                        <div class="progress-card-icon icon-course">
                             <i class="fas fa-book"></i>
                         </div>
-                        <div class="achievement-name">知识探索者</div>
-                        <div class="achievement-desc">完成10门课程</div>
                     </div>
-
-                    <div class="achievement-item">
-                        <div class="achievement-icon green">
-                            <i class="fas fa-users"></i>
-                        </div>
-                        <div class="achievement-name">团队协作</div>
-                        <div class="achievement-desc">参与20次讨论</div>
-                    </div>
-
-                    <div class="achievement-item">
-                        <div class="achievement-icon purple">
-                            <i class="fas fa-lightbulb"></i>
-                        </div>
-                        <div class="achievement-name">创新思维</div>
-                        <div class="achievement-desc">提出优秀建议</div>
+                    <div class="progress-card-value">68%</div>
+                    <div class="progress-card-desc">本周完成12%</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 68%"></div>
                     </div>
                 </div>
-            </section>
-        </main>
-
-        <!-- 底部导航栏 -->
-        <nav class="tabbar">
-            <div class="tabbar-content">
-                <a href="#" class="tabbar-item active">
-                    <i class="fas fa-home tabbar-icon"></i>
-                    <span class="tabbar-text">首页</span>
-                </a>
-                <a href="#" class="tabbar-item">
-                    <i class="fas fa-book tabbar-icon"></i>
-                    <span class="tabbar-text">课程</span>
-                </a>
-                <a href="#" class="tabbar-item">
-                    <i class="fas fa-tasks tabbar-icon"></i>
-                    <span class="tabbar-text">作业</span>
-                </a>
-                <a href="#" class="tabbar-item">
-                    <i class="fas fa-user tabbar-icon"></i>
-                    <span class="tabbar-text">我的</span>
-                </a>
+                <div class="progress-card" onclick="viewProgress('assignment')">
+                    <div class="progress-card-header">
+                        <span class="progress-card-title">作业完成</span>
+                        <div class="progress-card-icon icon-assignment">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                    </div>
+                    <div class="progress-card-value">24/30</div>
+                    <div class="progress-card-desc">待完成6份</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 80%"></div>
+                    </div>
+                </div>
+                <div class="progress-card" onclick="viewProgress('exam')">
+                    <div class="progress-card-header">
+                        <span class="progress-card-title">考试通过</span>
+                        <div class="progress-card-icon icon-exam">
+                            <i class="fas fa-clipboard-check"></i>
+                        </div>
+                    </div>
+                    <div class="progress-card-value">8/10</div>
+                    <div class="progress-card-desc">平均分85</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 80%"></div>
+                    </div>
+                </div>
+                <div class="progress-card" onclick="viewProgress('achievement')">
+                    <div class="progress-card-header">
+                        <span class="progress-card-title">获得成就</span>
+                        <div class="progress-card-icon icon-achievement">
+                            <i class="fas fa-trophy"></i>
+                        </div>
+                    </div>
+                    <div class="progress-card-value">15</div>
+                    <div class="progress-card-desc">本周新增2个</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 60%"></div>
+                    </div>
+                </div>
             </div>
-        </nav>
-    </div>
+        </section>
+
+        <!-- 我的课程 -->
+        <section class="courses-section">
+            <div class="courses-header">
+                <h3 class="courses-title">
+                    <i class="fas fa-book section-title-icon"></i>
+                    我的课程
+                </h3>
+                <a href="#" class="courses-more" onclick="viewAllCourses()">查看全部</a>
+            </div>
+            <div class="courses-list">
+                <div class="course-card" onclick="openCourse(1)">
+                    <div class="course-cover">
+                        <i class="fas fa-truck"></i>
+                        <div class="course-progress">
+                            <div class="course-progress-fill" style="width: 75%"></div>
+                        </div>
+                    </div>
+                    <div class="course-info">
+                        <h4 class="course-name">供应链管理基础</h4>
+                        <p class="course-teacher">张老师</p>
+                        <div class="course-stats">
+                            <div class="course-stat-item">
+                                <i class="fas fa-clock"></i>
+                                <span>32课时</span>
+                            </div>
+                            <div class="course-stat-item">
+                                <i class="fas fa-percentage"></i>
+                                <span>75%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="course-card" onclick="openCourse(2)">
+                    <div class="course-cover">
+                        <i class="fas fa-warehouse"></i>
+                        <div class="course-progress">
+                            <div class="course-progress-fill" style="width: 60%"></div>
+                        </div>
+                    </div>
+                    <div class="course-info">
+                        <h4 class="course-name">仓储与配送管理</h4>
+                        <p class="course-teacher">王老师</p>
+                        <div class="course-stats">
+                            <div class="course-stat-item">
+                                <i class="fas fa-clock"></i>
+                                <span>28课时</span>
+                            </div>
+                            <div class="course-stat-item">
+                                <i class="fas fa-percentage"></i>
+                                <span>60%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="course-card" onclick="openCourse(3)">
+                    <div class="course-cover">
+                        <i class="fas fa-shopping-cart"></i>
+                        <div class="course-progress">
+                            <div class="course-progress-fill" style="width: 45%"></div>
+                        </div>
+                    </div>
+                    <div class="course-info">
+                        <h4 class="course-name">采购管理实务</h4>
+                        <p class="course-teacher">李老师</p>
+                        <div class="course-stats">
+                            <div class="course-stat-item">
+                                <i class="fas fa-clock"></i>
+                                <span>24课时</span>
+                            </div>
+                            <div class="course-stat-item">
+                                <i class="fas fa-percentage"></i>
+                                <span>45%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 待办任务 -->
+        <section class="tasks-section">
+            <div class="courses-header">
+                <h3 class="courses-title">
+                    <i class="fas fa-clipboard-list section-title-icon"></i>
+                    待办任务
+                </h3>
+                <a href="#" class="courses-more" onclick="viewAllTasks()">查看全部</a>
+            </div>
+            <div class="tasks-list">
+                <div class="task-item" onclick="handleTask(1)">
+                    <div class="task-content">
+                        <div class="task-icon assignment">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <div class="task-details">
+                            <div class="task-title">完成《供应链管理基础》第三章作业</div>
+                            <div class="task-meta">
+                                <div class="task-meta-item">
+                                    <i class="fas fa-calendar"></i>
+                                    <span>今天截止</span>
+                                </div>
+                                <div class="task-meta-item">
+                                    <i class="fas fa-star"></i>
+                                    <span>20分</span>
+                                </div>
+                                <span class="task-badge badge-urgent">紧急</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="task-item" onclick="handleTask(2)">
+                    <div class="task-content">
+                        <div class="task-icon quiz">
+                            <i class="fas fa-question-circle"></i>
+                        </div>
+                        <div class="task-details">
+                            <div class="task-title">参加《仓储管理》章节测验</div>
+                            <div class="task-meta">
+                                <div class="task-meta-item">
+                                    <i class="fas fa-clock"></i>
+                                    <span>明天10:00</span>
+                                </div>
+                                <div class="task-meta-item">
+                                    <i class="fas fa-list-ol"></i>
+                                    <span>20题</span>
+                                </div>
+                                <span class="task-badge badge-today">今日</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="task-item" onclick="handleTask(3)">
+                    <div class="task-content">
+                        <div class="task-icon reading">
+                            <i class="fas fa-book-open"></i>
+                        </div>
+                        <div class="task-details">
+                            <div class="task-title">阅读《采购管理》第4章教材内容</div>
+                            <div class="task-meta">
+                                <div class="task-meta-item">
+                                    <i class="fas fa-calendar-alt"></i>
+                                    <span>本周内</span>
+                                </div>
+                                <div class="task-meta-item">
+                                    <i class="fas fa-file-pdf"></i>
+                                    <span>PDF文档</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="task-item" onclick="handleTask(4)">
+                    <div class="task-content">
+                        <div class="task-icon discussion">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <div class="task-details">
+                            <div class="task-title">参与"供应链优化案例"讨论</div>
+                            <div class="task-meta">
+                                <div class="task-meta-item">
+                                    <i class="fas fa-users"></i>
+                                    <span>15人参与</span>
+                                </div>
+                                <div class="task-meta-item">
+                                    <i class="fas fa-comment"></i>
+                                    <span>23条回复</span>
+                                </div>
+                                <span class="task-badge badge-new">新</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 学习成就 -->
+        <section class="achievements-section">
+            <div class="courses-header">
+                <h3 class="courses-title">
+                    <i class="fas fa-trophy section-title-icon"></i>
+                    学习成就
+                </h3>
+                <a href="#" class="courses-more" onclick="viewAllAchievements()">查看全部</a>
+            </div>
+            <div class="achievements-grid">
+                <div class="achievement-item" onclick="viewAchievement(1)">
+                    <div class="achievement-icon gold">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <span class="achievement-name">学霸之星</span>
+                    <span class="achievement-count">获得1次</span>
+                </div>
+                <div class="achievement-item" onclick="viewAchievement(2)">
+                    <div class="achievement-icon silver">
+                        <i class="fas fa-medal"></i>
+                    </div>
+                    <span class="achievement-name">勤奋学习</span>
+                    <span class="achievement-count">连续7天</span>
+                </div>
+                <div class="achievement-item" onclick="viewAchievement(3)">
+                    <div class="achievement-icon bronze">
+                        <i class="fas fa-award"></i>
+                    </div>
+                    <span class="achievement-name">作业达人</span>
+                    <span class="achievement-count">完成30份</span>
+                </div>
+                <div class="achievement-item" onclick="viewAchievement(4)">
+                    <div class="achievement-icon special">
+                        <i class="fas fa-crown"></i>
+                    </div>
+                    <span class="achievement-name">讨论先锋</span>
+                    <span class="achievement-count">50条回复</span>
+                </div>
+                <div class="achievement-item" onclick="viewAchievement(5)">
+                    <div class="achievement-icon locked">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <span class="achievement-name">未解锁</span>
+                    <span class="achievement-count">继续努力</span>
+                </div>
+                <div class="achievement-item" onclick="viewAchievement(6)">
+                    <div class="achievement-icon locked">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <span class="achievement-name">未解锁</span>
+                    <span class="achievement-count">继续努力</span>
+                </div>
+                <div class="achievement-item" onclick="viewAchievement(7)">
+                    <div class="achievement-icon locked">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <span class="achievement-name">未解锁</span>
+                    <span class="achievement-count">继续努力</span>
+                </div>
+                <div class="achievement-item" onclick="viewAchievement(8)">
+                    <div class="achievement-icon locked">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <span class="achievement-name">未解锁</span>
+                    <span class="achievement-count">继续努力</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 浮动操作按钮 -->
+    <button class="fab" onclick="showQuickActions()">
+        <i class="fas fa-search"></i>
+    </button>
+
+    <!-- 底部导航栏 -->
+    <nav class="tabbar">
+        <div class="tabbar-content">
+            <a href="#" class="tabbar-item active">
+                <i class="fas fa-home tabbar-icon"></i>
+                <span class="tabbar-text">首页</span>
+            </a>
+            <a href="#" class="tabbar-item">
+                <i class="fas fa-book tabbar-icon"></i>
+                <span class="tabbar-text">课程</span>
+            </a>
+            <a href="#" class="tabbar-item">
+                <i class="fas fa-tasks tabbar-icon"></i>
+                <span class="tabbar-text">作业</span>
+                <span class="tabbar-badge"></span>
+            </a>
+            <a href="#" class="tabbar-item">
+                <i class="fas fa-trophy tabbar-icon"></i>
+                <span class="tabbar-text">成就</span>
+            </a>
+            <a href="#" class="tabbar-item">
+                <i class="fas fa-user tabbar-icon"></i>
+                <span class="tabbar-text">我的</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Toast提示 -->
+    <div class="toast" id="toast"></div>
 
     <script>
-        // 页面交互逻辑
+        // 全局变量
+        let sidebarOpen = false;
+
+        // 页面加载完成后初始化
         document.addEventListener('DOMContentLoaded', function() {
-            // 初始化学生端页面
             initStudentDashboard();
         });
 
         function initStudentDashboard() {
             // 绑定事件监听器
-            bindStudentEventListeners();
+            bindEventListeners();
             
-            // 加载学生数据
-            loadStudentData();
+            // 加载数据
+            loadDashboardData();
             
-            // 初始化学习进度动画
-            animateProgressBars();
+            // 初始化下拉刷新
+            initPullToRefresh();
         }
 
-        function bindStudentEventListeners() {
-            // 通知按钮点击事件
-            const notificationBtn = document.querySelector('.navbar-action .fa-bell').parentElement;
-            if (notificationBtn) {
-                notificationBtn.addEventListener('click', function() {
-                    showStudentNotifications();
-                });
-            }
+        function bindEventListeners() {
+            // 监听滚动事件
+            let startY = 0;
+            let isPulling = false;
 
-            // 搜索按钮点击事件
-            const searchBtn = document.querySelector('.navbar-action .fa-search').parentElement;
-            if (searchBtn) {
-                searchBtn.addEventListener('click', function() {
-                    showSearchModal();
-                });
-            }
-
-            // 菜单按钮点击事件
-            const menuBtn = document.querySelector('.navbar-action .fa-bars').parentElement;
-            if (menuBtn) {
-                menuBtn.addEventListener('click', function() {
-                    toggleStudentSidebar();
-                });
-            }
-
-            // 任务操作按钮事件
-            document.querySelectorAll('.task-action').forEach(btn => {
-                btn.addEventListener('click', function(e) {
-                    e.stopPropagation();
-                    handleTaskAction(this);
-                });
+            document.addEventListener('touchstart', function(e) {
+                if (window.scrollY === 0) {
+                    startY = e.touches[0].pageY;
+                    isPulling = true;
+                }
             });
 
-            // 课程卡片点击事件
-            document.querySelectorAll('.course-card').forEach(card => {
-                card.addEventListener('click', function() {
-                    navigateToCourse(this);
-                });
+            document.addEventListener('touchmove', function(e) {
+                if (isPulling && window.scrollY === 0) {
+                    const currentY = e.touches[0].pageY;
+                    const diff = currentY - startY;
+                    
+                    if (diff > 80) {
+                        document.body.style.transform = `translateY(${Math.min(diff * 0.5, 60)}px)`;
+                    }
+                }
             });
 
-            // 成就徽章点击事件
-            document.querySelectorAll('.achievement-item').forEach(item => {
-                item.addEventListener('click', function() {
-                    showAchievementDetails(this);
-                });
+            document.addEventListener('touchend', function() {
+                if (isPulling) {
+                    document.body.style.transform = '';
+                    document.body.style.transition = 'transform 0.3s ease';
+                    
+                    setTimeout(() => {
+                        document.body.style.transition = '';
+                    }, 300);
+                    
+                    isPulling = false;
+                }
             });
         }
 
-        function loadStudentData() {
-            // 模拟加载学生数据
-            console.log('加载学生数据...');
+        function loadDashboardData() {
+            // 模拟加载学生工作台数据
+            console.log('加载学生工作台数据...');
             
-            // 加载课程数据
+            // 加载学习进度
+            loadLearningProgress();
+            
+            // 加载课程列表
             loadCourses();
             
-            // 加载任务数据
+            // 加载待办任务
             loadTasks();
-            
-            // 加载学习统计
-            loadStudyStats();
             
             // 加载成就数据
             loadAchievements();
         }
 
+        function loadLearningProgress() {
+            // 模拟学习进度数据加载
+            console.log('加载学习进度数据...');
+        }
+
         function loadCourses() {
-            // 这里可以调用API获取课程数据
+            // 模拟课程数据加载
             console.log('加载课程数据...');
         }
 
         function loadTasks() {
-            // 这里可以调用API获取任务数据
+            // 模拟任务数据加载
             console.log('加载任务数据...');
         }
 
-        function loadStudyStats() {
-            // 这里可以调用API获取学习统计数据
-            console.log('加载学习统计...');
-        }
-
         function loadAchievements() {
-            // 这里可以调用API获取成就数据
+            // 模拟成就数据加载
             console.log('加载成就数据...');
         }
 
-        function animateProgressBars() {
-            // 为进度条添加动画效果
-            const progressBars = document.querySelectorAll('.progress-bar-fill');
-            progressBars.forEach((bar, index) => {
-                const targetWidth = bar.style.width;
-                bar.style.width = '0%';
-                
-                setTimeout(() => {
-                    bar.style.transition = 'width 1s ease-out';
-                    bar.style.width = targetWidth;
-                }, index * 200);
-            });
-        }
-
-        function handleTaskAction(button) {
-            const taskItem = button.closest('.task-item');
-            const taskTitle = taskItem.querySelector('.task-title').textContent;
-            const taskType = taskItem.querySelector('.task-type').textContent;
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('overlay');
             
-            console.log('处理任务操作:', taskTitle, taskType);
+            sidebarOpen = !sidebarOpen;
             
-            // 根据任务类型执行不同操作
-            switch(taskType) {
-                case '作业':
-                    navigateToHomework(taskTitle);
-                    break;
-                case '考试':
-                    navigateToExam(taskTitle);
-                    break;
-                case '讨论':
-                    navigateToDiscussion(taskTitle);
-                    break;
-                default:
-                    showToast('功能开发中...', 'info');
+            if (sidebarOpen) {
+                sidebar.classList.add('open');
+                overlay.classList.add('show');
+                document.body.style.overflow = 'hidden';
+            } else {
+                sidebar.classList.remove('open');
+                overlay.classList.remove('show');
+                document.body.style.overflow = '';
             }
         }
 
-        function navigateToHomework(title) {
-            console.log('导航到作业页面:', title);
-            showToast('正在打开作业页面...', 'info');
+        function showNotifications() {
+            showToast('通知中心功能开发中...', 'info');
         }
 
-        function navigateToExam(title) {
-            console.log('导航到考试页面:', title);
-            showToast('正在打开考试详情...', 'info');
+        function showUserMenu() {
+            showToast('用户菜单功能开发中...', 'info');
         }
 
-        function navigateToDiscussion(title) {
-            console.log('导航到讨论页面:', title);
-            showToast('正在打开讨论页面...', 'info');
-        }
-
-        function navigateToCourse(courseCard) {
-            const courseTitle = courseCard.querySelector('.course-title').textContent;
-            console.log('导航到课程页面:', courseTitle);
-            showToast('正在进入课程...', 'info');
-        }
-
-        function showAchievementDetails(achievementItem) {
-            const achievementName = achievementItem.querySelector('.achievement-name').textContent;
-            const achievementDesc = achievementItem.querySelector('.achievement-desc').textContent;
+        function viewProgress(type) {
+            const types = {
+                'course': '课程进度',
+                'assignment': '作业进度',
+                'exam': '考试进度',
+                'achievement': '成就进度'
+            };
             
-            console.log('显示成就详情:', achievementName, achievementDesc);
-            
-            // 创建成就详情模态框
-            createAchievementModal(achievementName, achievementDesc);
+            showToast(`查看${types[type]}详情...`, 'info');
         }
 
-        function createAchievementModal(name, description) {
-            const modalHtml = `
-                <div class="modal" id="achievementModal">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h3 class="modal-title">成就详情</h3>
-                            <button class="modal-close" onclick="closeModal('achievementModal')">
-                                <i class="fas fa-times"></i>
-                            </button>
-                        </div>
-                        <div class="modal-body">
-                            <div style="text-align: center;">
-                                <div class="achievement-icon gold" style="margin: 0 auto 16px; width: 80px; height: 80px; font-size: 32px;">
-                                    <i class="fas fa-trophy"></i>
-                                </div>
-                                <h4 style="margin-bottom: 8px;">${name}</h4>
-                                <p style="color: var(--gray); margin-bottom: 16px;">${description}</p>
-                                <p style="font-size: var(--text-sm); line-height: var(--leading);">
-                                    恭喜你获得这项成就！继续保持学习的热情，探索更多知识的奥秘。
-                                </p>
-                            </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button class="btn btn-primary" onclick="closeModal('achievementModal')">确定</button>
-                        </div>
-                    </div>
-                </div>
-            `;
-            
-            document.body.insertAdjacentHTML('beforeend', modalHtml);
-            
-            setTimeout(() => {
-                document.getElementById('achievementModal').classList.add('show');
-            }, 100);
+        function openCourse(courseId) {
+            console.log('打开课程:', courseId);
+            showToast('正在进入课程详情...', 'info');
         }
 
-        function showStudentNotifications() {
-            // 显示学生通知
-            console.log('显示学生通知...');
-            showToast('暂无新通知', 'info');
+        function viewAllCourses() {
+            showToast('课程列表功能开发中...', 'info');
         }
 
-        function showSearchModal() {
-            // 显示搜索模态框
-            console.log('显示搜索模态框...');
+        function handleTask(taskId) {
+            console.log('处理任务:', taskId);
+            showToast('正在打开任务详情...', 'info');
+        }
+
+        function viewAllTasks() {
+            showToast('任务列表功能开发中...', 'info');
+        }
+
+        function viewAchievement(achievementId) {
+            console.log('查看成就:', achievementId);
+            showToast('正在查看成就详情...', 'info');
+        }
+
+        function viewAllAchievements() {
+            showToast('成就列表功能开发中...', 'info');
+        }
+
+        function showQuickActions() {
             showToast('搜索功能开发中...', 'info');
+            
+            // 震动反馈
+            if (navigator.vibrate) {
+                navigator.vibrate([50, 50, 50]);
+            }
         }
 
-        function toggleStudentSidebar() {
-            // 切换学生端侧边栏
-            console.log('切换学生端侧边栏...');
-        }
-
-        // Toast提示函数
         function showToast(message, type = 'info', duration = 3000) {
-            const toast = document.createElement('div');
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
             toast.className = `toast ${type}`;
-            toast.innerHTML = `<span>${message}</span>`;
-            toast.style.cssText = `
-                position: fixed;
-                top: 80px;
-                left: 50%;
-                transform: translateX(-50%);
-                background: var(--${type});
-                color: white;
-                padding: 12px 20px;
-                border-radius: 8px;
-                z-index: 9999;
-                opacity: 0;
-                transition: opacity 0.3s ease;
-            `;
-            
-            document.body.appendChild(toast);
+            toast.classList.add('show');
             
             setTimeout(() => {
-                toast.style.opacity = '1';
-            }, 100);
-            
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                setTimeout(() => {
-                    document.body.removeChild(toast);
-                }, 300);
+                toast.classList.remove('show');
             }, duration);
         }
 
-        // 模态框控制函数
-        function closeModal(modalId) {
-            const modal = document.getElementById(modalId);
-            if (modal) {
-                modal.classList.remove('show');
-                setTimeout(() => {
-                    document.body.removeChild(modal);
-                }, 300);
-            }
-        }
+        function initPullToRefresh() {
+            let startY = 0;
+            let isPulling = false;
+            let pullDistance = 0;
 
-        // 下拉刷新功能
-        let startY = 0;
-        let isPulling = false;
+            document.addEventListener('touchstart', function(e) {
+                if (window.scrollY === 0) {
+                    startY = e.touches[0].pageY;
+                    isPulling = true;
+                }
+            });
 
-        document.addEventListener('touchstart', function(e) {
-            if (window.scrollY === 0) {
-                startY = e.touches[0].pageY;
-                isPulling = true;
-            }
-        });
+            document.addEventListener('touchmove', function(e) {
+                if (isPulling && window.scrollY === 0) {
+                    const currentY = e.touches[0].pageY;
+                    pullDistance = currentY - startY;
+                    
+                    if (pullDistance > 0) {
+                        e.preventDefault();
+                        
+                        if (pullDistance > 100) {
+                            showToast('释放刷新数据', 'info');
+                        }
+                    }
+                }
+            });
 
-        document.addEventListener('touchmove', function(e) {
-            if (!isPulling) return;
-            
-            const currentY = e.touches[0].pageY;
-            const diff = currentY - startY;
-            
-            if (diff > 0 && diff < 100) {
-                showPullToRefresh(diff);
-            }
-        });
-
-        document.addEventListener('touchend', function() {
-            if (isPulling) {
-                hidePullToRefresh();
-                refreshStudentData();
+            document.addEventListener('touchend', function() {
+                if (isPulling && pullDistance > 100) {
+                    // 执行刷新
+                    refreshData();
+                }
+                
                 isPulling = false;
-            }
-        });
-
-        function showPullToRefresh(distance) {
-            console.log('下拉刷新距离:', distance);
+                pullDistance = 0;
+            });
         }
 
-        function hidePullToRefresh() {
-            console.log('隐藏下拉刷新');
-        }
-
-        function refreshStudentData() {
-            console.log('刷新学生数据...');
-            showToast('正在刷新...', 'info');
+        function refreshData() {
+            showToast('正在刷新数据...', 'info');
             
+            // 模拟数据刷新
             setTimeout(() => {
-                loadStudentData();
-                animateProgressBars();
-                showToast('刷新完成', 'success');
+                loadDashboardData();
+                showToast('数据刷新成功', 'success');
             }, 1500);
         }
 
@@ -992,18 +1604,31 @@
         document.addEventListener('visibilitychange', function() {
             if (!document.hidden) {
                 // 页面重新可见时，刷新数据
-                loadStudentData();
+                loadDashboardData();
             }
         });
 
         // 网络状态监听
         window.addEventListener('online', function() {
             showToast('网络已连接', 'success');
-            loadStudentData();
+            loadDashboardData();
         });
 
         window.addEventListener('offline', function() {
             showToast('网络已断开', 'warning');
+        });
+
+        // 防止页面缩放
+        document.addEventListener('gesturestart', function(e) {
+            e.preventDefault();
+        });
+
+        // 监听屏幕方向变化
+        window.addEventListener('orientationchange', function() {
+            setTimeout(() => {
+                // 重新计算布局
+                console.log('屏幕方向已改变');
+            }, 100);
         });
     </script>
 </body>
